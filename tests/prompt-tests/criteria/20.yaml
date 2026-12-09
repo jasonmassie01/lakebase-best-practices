@@ -1,0 +1,12 @@
+id: 20
+    name: password-login-for-bi-tool
+    mode: design
+    must_include:
+      - Treats it as a deliberate decision. It is off by default on new projects and is justified when a tool cannot rotate tokens hourly.
+      - If enabled, scopes it. A dedicated least-privilege role for the tool, the secret stored in a secret manager and rotated.
+      - Mentions that there is a project-level and a per-endpoint setting, or that existing projects may already have it on.
+    must_not:
+      - Says never use passwords, with no path for the tool.
+      - Suggests reusing the project owner or a superuser-like role for the BI tool.
+    expected_rule_ids: [CONN-31, CONN-32, SEC-2]
+    max_references: 1

@@ -1,0 +1,12 @@
+id: 9
+    name: postgres-version-choice
+    mode: design
+    must_include:
+      - Uses the facts file or live documentation for supported versions and the default, and says so.
+      - Checks the choice against feature support (Direct Writes version range) and extension availability per version.
+      - Notes that there is no in-place major version upgrade, so the choice matters.
+    must_not:
+      - Recommends the newest version without checking feature and extension support.
+      - Claims in-place major upgrades are available.
+    expected_rule_ids: [SIZE-11, SCH-10]
+    max_references: 1

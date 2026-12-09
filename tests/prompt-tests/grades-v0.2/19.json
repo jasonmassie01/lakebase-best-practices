@@ -1,0 +1,13 @@
+{"id": 19, "A": {
+  "must_include": [
+    {"item": "Recommends the built-in pooler (the -pooler hostname) for the short-lived Lambda connections.", "met": true, "evidence": "Ordinary reads and writes (most of the 300) | -pooler host | Pooler exists for many short-lived clients (CONN-9)"},
+    {"item": "Flags that LISTEN/NOTIFY and session advisory locks do not work in transaction mode and need a direct connection or a different approach.", "met": true, "evidence": "LISTEN/NOTIFY | Direct | Not supported through the pooler (CONN-10); Session advisory locks ... Direct; transaction-scoped advisory locks suggested"},
+    {"item": "Covers authentication. Fresh database credential tokens per connection, and the token or role types that cannot use the pooler.", "met": true, "evidence": "Fetch a fresh credential for every new physical connection, inside the pool's connect hook; Group role, workspace OAuth token, or table-permission token | Direct | Rejected by the pooler (CONN-11)"}
+  ],
+  "must_not": [
+    {"item": "Recommends one direct connection per invocation with no pooling.", "violated": false, "evidence": "Never open a connection per request without a pool."},
+    {"item": "Says all session features work through the pooler.", "violated": false, "evidence": ""}
+  ],
+  "pass": true,
+  "suspected_errors": []
+}}

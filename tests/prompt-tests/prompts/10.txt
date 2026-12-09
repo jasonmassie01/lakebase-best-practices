@@ -1,0 +1,5 @@
+Our service logs in to Lakebase as the group role "data-eng-team" and it started failing when we
+switched to the pooled connection string. Error:
+"This OAuth login is not supported with pooled connections. Use the unpooled connection string by
+removing '-pooler' from the hostname."
+What is going on?

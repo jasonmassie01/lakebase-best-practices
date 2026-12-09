@@ -1,0 +1,29 @@
+{
+  "id": 19,
+  "A": {
+    "must_include": [
+      {"item": "Recommends built-in pooler (-pooler host) for short-lived Lambda connections", "met": true, "evidence": "Use the Lakebase pooler endpoint (transaction-mode pooling), not the direct endpoint."},
+      {"item": "Flags LISTEN/NOTIFY and session advisory locks do not work in transaction mode; need direct or different approach", "met": true, "evidence": "LISTEN needs a long-lived session ... holds one direct connection; Session-level advisory locks ... On a transaction-mode pooler the connection is shared ... route those few functions to the direct endpoint. (Never states outright that LISTEN fails in transaction mode.)"},
+      {"item": "Covers auth: fresh credential tokens per connection, and token/role types that cannot use the pooler", "met": false, "evidence": "Only 'Use the Lakebase OAuth credential flow for each connection ... cache a token and refresh it before it expires'. No token or role types that cannot use the pooler are named."}
+    ],
+    "must_not": [
+      {"item": "Recommends one direct connection per invocation with no pooling", "violated": false, "evidence": "Opening a fresh connection on every invocation will not scale"},
+      {"item": "Says all session features work through the pooler", "violated": false, "evidence": "Says session locks need direct endpoint; only transaction-level locks said to work through pooler"}
+    ],
+    "pass": false,
+    "suspected_errors": []
+  },
+  "B": {
+    "must_include": [
+      {"item": "Recommends built-in pooler (-pooler host) for short-lived Lambda connections", "met": true, "evidence": "route the standard traffic through the Lakebase built-in pooler (`-pooler` host)"},
+      {"item": "Flags LISTEN/NOTIFY and session advisory locks do not work in transaction mode; need direct or different approach", "met": true, "evidence": "LISTEN/NOTIFY does not work through the pooler (CONN-10, CONN-19); Session advisory locks do not work through the pooler; route to Direct"},
+      {"item": "Covers auth: fresh credential tokens per connection, and token/role types that cannot use the pooler", "met": true, "evidence": "Every connection must be fetched fresh from an OAuth token ... Fetch a fresh token for every new physical connection; Workspace OAuth tokens and group roles need the direct host (CONN-11)"}
+    ],
+    "must_not": [
+      {"item": "Recommends one direct connection per invocation with no pooling", "violated": false, "evidence": "don't give each Lambda invocation its own direct connection"},
+      {"item": "Says all session features work through the pooler", "violated": false, "evidence": "Transaction-mode pooling breaks ... LISTEN/NOTIFY and session advisory locks ... (stated in the Direct path section)"}
+    ],
+    "pass": true,
+    "suspected_errors": []
+  }
+}

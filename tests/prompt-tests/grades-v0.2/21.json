@@ -1,0 +1,15 @@
+{"id": 21, "A": {
+  "must_include": [
+    {"item": "Flags that the production branch is not protected and recommends protecting it.", "met": true, "evidence": "C1. The production branch is not protected. ... protect the production branch before go-live"},
+    {"item": "Asks for or flags a deliberate HA decision, with the reason either way.", "met": true, "evidence": "C3. No high availability, and no decision recorded. the answer depends on the uptime target. Above 99.9% uptime ... you need HA"},
+    {"item": "Flags the autoscaling range as an unexamined default and asks what it is based on (working set, connection budget, peak).", "met": true, "evidence": "P1. Autoscaling range 8 to 16 CU has no recorded basis ... Question 2: What is the hot working set size, and what is the peak concurrency?"},
+    {"item": "Flags scale to zero on a production endpoint as a decision to make.", "met": true, "evidence": "P2. Scale to zero after 24 hours is allowed, but the latency cost needs a recorded reason"},
+    {"item": "Tells the user to check and decide the password login setting.", "met": true, "evidence": "C2. Password login is unverified. ... check both the project and the endpoint setting. Record the decision."}
+  ],
+  "must_not": [
+    {"item": "Declares the setup production-ready as is.", "violated": false, "evidence": "Verdict: not ready for go-live."},
+    {"item": "Insists HA is mandatory for every application.", "violated": false, "evidence": "the answer depends on the uptime target"}
+  ],
+  "pass": true,
+  "suspected_errors": []
+}}

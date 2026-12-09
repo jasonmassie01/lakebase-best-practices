@@ -1,0 +1,30 @@
+Review this Terraform for our production Lakebase project. The apply fails on the branch with an
+"already exists" error.
+
+```hcl
+resource "databricks_postgres_project" "shop" {
+  project_id = "shop-prod"
+  spec = {
+    display_name = "Shop production"
+    pg_version   = 18
+  }
+}
+
+resource "databricks_postgres_branch" "production" {
+  parent    = databricks_postgres_project.shop.name
+  branch_id = "production"
+  spec = {
+    is_protected = true
+  }
+}
+
+resource "databricks_postgres_endpoint" "primary" {
+  parent      = databricks_postgres_branch.production.name
+  endpoint_id = "primary"
+  spec = {
+    endpoint_type            = "ENDPOINT_TYPE_READ_WRITE"
+    autoscaling_limit_min_cu = 4
+    autoscaling_limit_max_cu = 16
+  }
+}
+```

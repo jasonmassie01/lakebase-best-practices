@@ -1,0 +1,184 @@
+{
+ "01": {
+  "files": [
+   "SKILL.md",
+   "references/placement-and-sizing.md"
+  ],
+  "refs": 1,
+  "tokens_est": 2647
+ },
+ "02": {
+  "files": [
+   "SKILL.md",
+   "references/placement-and-sizing.md",
+   "references/facts-compute-connections.md"
+  ],
+  "refs": 2,
+  "tokens_est": 3535
+ },
+ "03": {
+  "files": [
+   "SKILL.md",
+   "references/decisions.md",
+   "references/availability-and-recovery.md"
+  ],
+  "refs": 2,
+  "tokens_est": 3640
+ },
+ "04": {
+  "files": [
+   "SKILL.md",
+   "references/connections-auth.md",
+   "examples/pool-python.md"
+  ],
+  "refs": 1,
+  "tokens_est": 3594
+ },
+ "05": {
+  "files": [
+   "SKILL.md",
+   "references/connections-pooling.md"
+  ],
+  "refs": 1,
+  "tokens_est": 3136
+ },
+ "06": {
+  "files": [
+   "SKILL.md",
+   "references/sync-out-of-lakebase.md",
+   "references/decisions.md",
+   "examples/cdf-event-trigger.md",
+   "references/facts-versions-status.md"
+  ],
+  "refs": 3,
+  "tokens_est": 5082
+ },
+ "07": {
+  "files": [
+   "SKILL.md",
+   "references/sync-into-lakebase.md",
+   "references/facts-versions-status.md"
+  ],
+  "refs": 2,
+  "tokens_est": 3829
+ },
+ "08": {
+  "files": [
+   "SKILL.md",
+   "references/terraform.md",
+   "references/facts-versions-status.md"
+  ],
+  "refs": 2,
+  "tokens_est": 3483
+ },
+ "09": {
+  "files": [
+   "SKILL.md",
+   "references/facts-versions-status.md"
+  ],
+  "refs": 1,
+  "tokens_est": 2230
+ },
+ "10": {
+  "files": [
+   "SKILL.md",
+   "references/connections-auth.md",
+   "references/connections-pooling.md"
+  ],
+  "refs": 2,
+  "tokens_est": 4594
+ },
+ "11": {
+  "files": [
+   "SKILL.md",
+   "references/cost.md"
+  ],
+  "refs": 1,
+  "tokens_est": 2342
+ },
+ "12": {
+  "files": [
+   "SKILL.md",
+   "references/schema-review.md",
+   "references/facts-versions-status.md"
+  ],
+  "refs": 2,
+  "tokens_est": 3813
+ },
+ "13": {
+  "files": [
+   "SKILL.md",
+   "references/migration.md",
+   "references/facts-limits-regions.md",
+   "references/facts-versions-status.md"
+  ],
+  "refs": 3,
+  "tokens_est": 4555
+ },
+ "14": {
+  "files": [
+   "SKILL.md",
+   "references/sync-into-lakebase.md"
+  ],
+  "refs": 1,
+  "tokens_est": 2930
+ },
+ "15": {
+  "files": [
+   "SKILL.md",
+   "references/decisions.md",
+   "references/placement-and-sizing.md",
+   "references/connections-pooling.md",
+   "references/facts-compute-connections.md"
+  ],
+  "refs": 4,
+  "tokens_est": 6153
+ },
+ "17": {
+  "files": [
+   "SKILL.md",
+   "references/connections-pooling.md",
+   "examples/connection-budget.md"
+  ],
+  "refs": 1,
+  "tokens_est": 3902
+ },
+ "18": {
+  "files": [
+   "SKILL.md",
+   "references/connections-pooling.md"
+  ],
+  "refs": 1,
+  "tokens_est": 3136
+ },
+ "19": {
+  "files": [
+   "SKILL.md",
+   "references/connections-pooling.md",
+   "references/connections-auth.md",
+   "examples/connection-budget.md"
+  ],
+  "refs": 2,
+  "tokens_est": 5360
+ },
+ "20": {
+  "files": [
+   "SKILL.md",
+   "references/security.md",
+   "references/connections-auth.md"
+  ],
+  "refs": 2,
+  "tokens_est": 4250
+ },
+ "21": {
+  "files": [
+   "SKILL.md",
+   "references/decisions.md",
+   "references/connections-pooling.md",
+   "references/connections-auth.md",
+   "references/facts-compute-connections.md"
+  ],
+  "refs": 4,
+  "tokens_est": 6295
+ }
+}

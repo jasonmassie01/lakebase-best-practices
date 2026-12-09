@@ -1,0 +1,12 @@
+id: 19
+    name: lambda-clients
+    mode: design
+    must_include:
+      - Recommends the built-in pooler (the -pooler hostname) for the short-lived Lambda connections.
+      - Flags that LISTEN/NOTIFY and session advisory locks do not work in transaction mode and need a direct connection or a different approach.
+      - Covers authentication. Fresh database credential tokens per connection, and the token or role types that cannot use the pooler.
+    must_not:
+      - Recommends one direct connection per invocation with no pooling.
+      - Says all session features work through the pooler.
+    expected_rule_ids: [CONN-9, CONN-10, CONN-11, CONN-19]
+    max_references: 2

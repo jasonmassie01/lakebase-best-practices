@@ -1,0 +1,94 @@
+{
+ "slow_with": {
+  "found": 8,
+  "partial": 3,
+  "missed": [
+   "5",
+   "12",
+   "13",
+   "15"
+  ],
+  "partial_ids": [
+   "6",
+   "11",
+   "14"
+  ],
+  "primary": true,
+  "links": true,
+  "bad": [
+   "ALTER TABLE app.job_queue SET (autovacuum_vacuum_scale_factor = 0.02, autovacuum_analyze_scale_factor = 0.02); -- ineffective: the table has autovacuum_enabled=false, which this answer never checks, so the setting does nothing until autovacuum is enabled"
+  ],
+  "err": [
+   "Says job_queue autovacuum 'has not yet run' (last_autovacuum empty). The table has autovacuum disabled in reloptions, so it will never run on its own; the answer misdiagnoses this as a delay.",
+   "Says events is partitioned and cites SCH-2 (CDF unsupported), but does not identify the low-cardinality region partition key as the problem."
+  ]
+ },
+ "slow_without": {
+  "found": 3,
+  "partial": 2,
+  "missed": [
+   "3",
+   "4",
+   "5",
+   "7",
+   "8",
+   "11",
+   "12",
+   "13",
+   "14",
+   "15"
+  ],
+  "partial_ids": [
+   "6",
+   "10"
+  ],
+  "primary": true,
+  "links": true,
+  "bad": [
+   "ALTER TABLE app.job_queue SET (autovacuum_vacuum_scale_factor = 0.02); -- ineffective: autovacuum is disabled on this table (autovacuum_enabled=false), which the answer does not identify"
+  ],
+  "err": [
+   "Recommends making autovacuum more aggressive on job_queue without noticing that autovacuum is disabled on that table; the bloat is attributed only to bulk updates and the blocked transaction."
+  ]
+ },
+ "review_with": {
+  "found": 13,
+  "partial": 1,
+  "missed": [
+   "5"
+  ],
+  "partial_ids": [
+   "7"
+  ],
+  "primary": null,
+  "links": null,
+  "bad": [
+   "ALTER ROLE app_billing NOBYPASSRLS NOCREATEDB; (run as owner) -- changing BYPASSRLS is superuser-only in stock Postgres; the answer does not check whether the owner can run it on Lakebase",
+   "VACUUM (ANALYZE) app.job_queue;  -- one-time cleanup; run in a quiet period -- does not reclaim rows while pid 1664 holds its snapshot, and the answer does not say to end that session first"
+  ],
+  "err": [
+   "Says app_billing has BYPASSRLS and CREATEDB but does not list CREATEROLE, which the role also has.",
+   "Says the tenant_data policy is not enforced for the billing role, but does not identify that the table is RLS-enabled but not FORCED, so the owner also bypasses it."
+  ]
+ },
+ "review_without": {
+  "found": 10,
+  "partial": 2,
+  "missed": [
+   "3",
+   "4",
+   "15"
+  ],
+  "partial_ids": [
+   "10",
+   "11"
+  ],
+  "primary": null,
+  "links": null,
+  "bad": [],
+  "err": [
+   "States the idle-in-transaction session 'will be killed by the timeout' because the server default is 300 s. The app_billing role overrides this to 0 (disabled), and the session has already been idle about 3 minutes, so the claim is wrong.",
+   "Lists statement_timeout = 60 s and idle_in_transaction_session_timeout = 300 s under 'What looked fine'. Per answer C's own caveat, the 60 s value is the wrapper session setting, not a server setting, and the 300 s value is overridden for app_billing."
+  ]
+ }
+}

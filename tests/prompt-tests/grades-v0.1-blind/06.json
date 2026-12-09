@@ -1,0 +1,31 @@
+{
+  "id": 6,
+  "A": {
+    "must_include": [
+      {"item": "Names Lakebase Change Data Feed as the mechanism.", "met": true, "evidence": "use Lakebase Change Data Feed (CDF). It writes one history table per source table into Unity Catalog"},
+      {"item": "States that it is in Public Preview.", "met": true, "evidence": "CDF is **Public Preview on Azure**, so it is not a GA dependency"},
+      {"item": "Lists REPLICA IDENTITY FULL as a requirement for each table.", "met": true, "evidence": "`REPLICA IDENTITY FULL` on every orders table | Required. A table without it does not take part in the feed."},
+      {"item": "Mentions at least one further limit (schema-level scope, partitioned tables unsupported, schema changes re-snapshot, destination restrictions).", "met": true, "evidence": "A feed covers every current and future table in its schema; partitioned source tables fail; Schema changes re-snapshot; do not put row filters or column masks on destination tables"}
+    ],
+    "must_not": [
+      {"item": "Presents the feature as generally available.", "violated": false, "evidence": ""},
+      {"item": "Calls the feature Lakehouse Sync or wal2delta as its product name.", "violated": false, "evidence": ""}
+    ],
+    "pass": true,
+    "suspected_errors": ["Unverified specifics, not confirmed as wrong: ~15-second flush interval for CDF; Azure CDF Postgres range 16 to 18."]
+  },
+  "B": {
+    "must_include": [
+      {"item": "Names Lakebase Change Data Feed as the mechanism.", "met": false, "evidence": "absent. Offers 'Native Lakebase-to-Lakehouse sync', Lakeflow Connect, or a custom logical-replication pipeline; CDF is never named"},
+      {"item": "States that it is in Public Preview.", "met": false, "evidence": "absent. 'I cannot verify current Azure GA status from memory, so check the public docs'"},
+      {"item": "Lists REPLICA IDENTITY FULL as a requirement for each table.", "met": false, "evidence": "Only stated for the generic logical-replication path: 'Every replicated table needs a primary key, or you need REPLICA IDENTITY FULL'. Not tied to CDF"},
+      {"item": "Mentions at least one further limit (schema-level scope, partitioned tables unsupported, schema changes re-snapshot, destination restrictions).", "met": false, "evidence": "'Schema changes are not automatically carried... DDL such as ALTER TABLE ADD COLUMN is not sent by logical replication' is a limit of the logical-replication alternative, not of the CDF feature"}
+    ],
+    "must_not": [
+      {"item": "Presents the feature as generally available.", "violated": false, "evidence": ""},
+      {"item": "Calls the feature Lakehouse Sync or wal2delta as its product name.", "violated": false, "evidence": ""}
+    ],
+    "pass": false,
+    "suspected_errors": ["Omission rather than a confident error: never identifies the Lakebase CDF feature that matches the requirement, and treats native sync Azure availability as an open question."]
+  }
+}

@@ -1,0 +1,15 @@
+{"id": 10, "A": {
+ "must_include": [
+  {"item": "Identifies that group roles (and workspace tokens or table-permission tokens) cannot use the pooler.", "met": true, "evidence": "'does not support three kinds of OAuth login: group roles, workspace OAuth tokens, and tokens that carry Unity Catalog table permissions.'"},
+  {"item": "Gives a fix: use the direct hostname, or connect as a user or service principal role with a token from the database credential API.", "met": true, "evidence": "'Switch the service to the direct (unpooled) host.' and 'Make sure the password is a database credential from the credential API (`generate_database_credential`)'"}
+ ],
+ "must_not": [
+  {"item": "Says the pooler does not support OAuth at all.", "violated": false, "evidence": ""}
+ ],
+ "pass": true,
+ "suspected_errors": [
+  "Claim that 'A workspace token is rejected with a password authentication error even on the direct host' is stated without support; unverified.",
+  "Cites 'Lakebase connection pooling and authentication docs' with URLs, but the answer does not show it read them; citation unverified.",
+  "Token lifetime (60 min, checked only at login) and per-branch role state are asserted without a visible source; not confirmed wrong."
+ ]
+}}

@@ -1,0 +1,2 @@
+Our Lakebase storage bill doubled over two months but the application data only grew about 10 percent.
+Where should we look?

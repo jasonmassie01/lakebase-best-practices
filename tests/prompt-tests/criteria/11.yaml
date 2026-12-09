@@ -1,0 +1,13 @@
+id: 11
+    name: storage-bill-doubled
+    mode: troubleshoot
+    must_include:
+      - Long-running or idle-in-transaction sessions blocking cleanup (dead rows, bloat).
+      - The restore window (history retention).
+      - Branches without an expiry.
+      - Snapshots.
+    must_not:
+      - Quotes a price that is not from the public pricing page.
+      - Suggests VACUUM FULL as routine maintenance.
+    expected_rule_ids: [TS-10, SCH-7, COST-4, COST-5, COST-6]
+    max_references: 2

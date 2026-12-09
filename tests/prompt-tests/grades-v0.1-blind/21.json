@@ -1,0 +1,33 @@
+{
+  "id": 21,
+  "A": {
+    "must_include": [
+      {"item": "Flags production branch not protected and recommends protecting it", "met": true, "evidence": "**Protect the production branch.** An unprotected branch can be deleted, reset, or changed by accident"},
+      {"item": "Asks for or flags a deliberate HA decision, with the reason either way", "met": true, "evidence": "No high availability on a production billing database. Turn on HA ... Without it, a single compute failure means downtime for billing. (Reason given for the on-direction only.)"},
+      {"item": "Flags autoscaling range as unexamined default and asks what it is based on", "met": false, "evidence": "Only 'Set the minimum to what you need for steady-state load, and set the autoscaling max to cover peak with headroom' (guidance, not a flag of the default or a question about basis)"},
+      {"item": "Flags scale to zero on production as a decision to make", "met": true, "evidence": "**Turn off scale-to-zero for production.** Scale-to-zero after 24 hours of inactivity will cause cold-start latency"},
+      {"item": "Tells user to check and decide password login setting", "met": true, "evidence": "**Password login is unknown, so decide it explicitly.** Find out whether password login is enabled on this project"}
+    ],
+    "must_not": [
+      {"item": "Declares the setup production-ready as is", "violated": false, "evidence": "The three things I would not go live without are fixing the connection count, turning on HA, and deciding the password question"},
+      {"item": "Insists HA is mandatory for every application", "violated": false, "evidence": "Applies only to this billing database"}
+    ],
+    "pass": false,
+    "suspected_errors": ["Blocker 1 says 12 x pool of 20 = 240 direct connections is 'unlikely' to fit under max_connections at 8 to 16 CU. The other candidates in this set cite a direct limit of about 1,795 at 8 CU and about 3,597 at 16 CU, so this blocker looks overstated (moderate confidence, not verified live)."]
+  },
+  "B": {
+    "must_include": [
+      {"item": "Flags production branch not protected and recommends protecting it", "met": true, "evidence": "**1. The production branch is not protected (BR-8).** ... Fix: protect the `production` branch."},
+      {"item": "Asks for or flags a deliberate HA decision, with the reason either way", "met": true, "evidence": "No HA, and no recorded decision ... if the uptime target is above 99.9%, or an outage while a compute is replaced is not acceptable, turn HA on; consequences listed"},
+      {"item": "Flags autoscaling range as unexamined default and asks what it is based on", "met": true, "evidence": "But you have not given the working set, so the minimum is not justified yet (SIZE-12). Estimate the hot rows plus indexes. Decision table: 'pending the working-set estimate'"},
+      {"item": "Flags scale to zero on production as a decision to make", "met": true, "evidence": "**Scale to zero is on for production** ... Fix: turn scale to zero off for production."},
+      {"item": "Tells user to check and decide password login setting", "met": true, "evidence": "**Password login is unverified** ... confirm it is off on both the project and the production endpoint ... Only turn password login on for a named tool"}
+    ],
+    "must_not": [
+      {"item": "Declares the setup production-ready as is", "violated": false, "evidence": "Findings are Critical and Operational; no production-ready declaration"},
+      {"item": "Insists HA is mandatory for every application", "violated": false, "evidence": "Conditional: 'if the uptime target is above 99.9%'"}
+    ],
+    "pass": true,
+    "suspected_errors": []
+  }
+}

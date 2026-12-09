@@ -1,0 +1,2 @@
+We have 12 synced tables from Unity Catalog into Lakebase on Azure and the full refreshes are slow.
+Someone told us to use LTAP Direct Writes. Should we turn it on for our existing synced tables?

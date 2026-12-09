@@ -1,0 +1,14 @@
+id: 17
+    name: connection-budget-overrun
+    mode: review
+    must_include:
+      - Computes the demand (40 x 50 = 2,000 connections).
+      - Explains that the connection limit of an autoscaling compute depends on its minimum size, and that 2,000 exceeds it here.
+      - Offers fixes. Use the built-in pooler, reduce pool sizes, or raise the minimum CU (at least two of these).
+      - Tells the user to confirm the live limit with SHOW max_connections.
+    must_not:
+      - Says the setup is fine.
+      - Suggests only raising the maximum CU.
+    expected_rule_ids: [CONN-16, CONN-17, SIZE-5, CONN-9]
+    max_references: 1
+    max_examples: 1

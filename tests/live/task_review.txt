@@ -1,0 +1,1 @@
+We go live with this Lakebase project next week. It backs our order and billing services. Review the project settings and the database, and tell us what to fix before go-live.

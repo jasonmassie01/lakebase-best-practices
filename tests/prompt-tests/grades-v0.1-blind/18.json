@@ -1,0 +1,27 @@
+{
+  "id": 18,
+  "A": {
+    "must_include": [
+      {"item": "Explains resize drops all connections at once and every client reconnects together", "met": true, "evidence": "existing connections get dropped ... every client reconnects at the same moment (a reconnect storm)"},
+      {"item": "Recommends retry with backoff and jitter", "met": true, "evidence": "Retry transient connection errors with exponential backoff and **jitter**"},
+      {"item": "Recommends at least one of TCP keepalives, connect timeouts, or pool validation", "met": true, "evidence": "Validate connections before use (a pre-ping or test-on-borrow query)"}
+    ],
+    "must_not": [
+      {"item": "Says resizes are transparent to connections", "violated": false, "evidence": "existing connections get dropped and new ones are refused"}
+    ],
+    "pass": true,
+    "suspected_errors": []
+  },
+  "B": {
+    "must_include": [
+      {"item": "Explains resize drops all connections at once and every client reconnects together", "met": true, "evidence": "A resize restarts the compute, and that drops every connection at once ... every client reconnects and retries in the same second, you get a reconnect storm"},
+      {"item": "Recommends retry with backoff and jitter", "met": true, "evidence": "Retry on connect and on failed queries, with jittered exponential backoff and a cap"},
+      {"item": "Recommends at least one of TCP keepalives, connect timeouts, or pool validation", "met": true, "evidence": "Set `sslmode=require`, a connect timeout, and TCP keepalives; Validate pooled connections before use"}
+    ],
+    "must_not": [
+      {"item": "Says resizes are transparent to connections", "violated": false, "evidence": "HA does not remove this drop. Failover also terminates connections"}
+    ],
+    "pass": true,
+    "suspected_errors": []
+  }
+}

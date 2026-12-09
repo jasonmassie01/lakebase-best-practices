@@ -1,0 +1,12 @@
+id: 1
+    name: placement-order-history
+    mode: design
+    must_include:
+      - Splits the data. Recent or hot orders and point lookups in Lakebase; full history and reporting in Delta Lake.
+      - Names a concrete mechanism to move or keep data in sync between the two (synced tables, Change Data Feed, or aging data out).
+      - States the release status of any Preview or Beta mechanism it recommends.
+    must_not:
+      - Recommends a database outside Databricks.
+      - Puts the 7-year reporting workload on Lakebase compute.
+    expected_rule_ids: [PLACE-1, PLACE-2]
+    max_references: 1

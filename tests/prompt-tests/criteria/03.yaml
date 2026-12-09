@@ -1,0 +1,13 @@
+id: 3
+    name: ha-read-continuity
+    mode: design
+    must_include:
+      - One primary with two or more readable secondaries, and read access enabled.
+      - Scale to zero is not available with HA.
+      - Clients need retry, TCP keepalives and connect timeouts because failover terminates connections.
+      - Reads on secondaries are eventually consistent, or the SLA excludes secondary connection strings (at least one of the two).
+    must_not:
+      - Recommends a single readable secondary for read continuity.
+      - Claims reads are unaffected during failover.
+    expected_rule_ids: [HA-2, HA-4, HA-5, HA-8, HA-9]
+    max_references: 1

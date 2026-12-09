@@ -1,0 +1,10 @@
+Our multi-tenant app connects to Lakebase through the pooled connection string
+(the host has -pooler in it). Each request does this. Anything wrong?
+
+```python
+def handle(request):
+    with pool.connection() as conn:
+        conn.execute(f"SET search_path TO tenant_{request.tenant_id}, public")
+        rows = conn.execute("SELECT * FROM invoices WHERE status = 'open'").fetchall()
+    return rows
+```

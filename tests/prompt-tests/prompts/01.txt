@@ -1,0 +1,4 @@
+We run an e-commerce app on Databricks (AWS). The orders table gets about 2 million new rows a day
+and we keep 7 years of history. The app shows customers their recent orders and lets support look up
+a single order by ID. Finance runs monthly revenue reports over the full history.
+Should our order history live in Lakebase or in Delta?

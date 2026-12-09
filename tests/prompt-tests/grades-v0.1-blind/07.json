@@ -1,0 +1,29 @@
+{
+  "id": 7,
+  "A": {
+    "must_include": [
+      {"item": "States the Azure release status of Direct Writes (Beta on Azure, GA on AWS) or tells the user to confirm it for their cloud from the facts file.", "met": false, "evidence": "No release status stated. 'I don't know its exact behavior or cost on Azure'; tells user to check 'current docs' (not the facts file). Close call: it does say to confirm '(a) whether it is supported on Azure'"},
+      {"item": "Says it is chosen when the synced table is created and cannot be added to an existing synced table (recreate needed).", "met": false, "evidence": "Unresolved: 'I can't confirm from memory that it is a per-table switch'; '(b) whether it requires recreating the synced tables' left as a question"},
+      {"item": "Notes the Postgres version limit or says which sync operations it accelerates (initial loads and Snapshot syncs).", "met": false, "evidence": "absent. No Postgres version limit and no sync operations named"}
+    ],
+    "must_not": [
+      {"item": "Says it is generally available on Azure.", "violated": false, "evidence": ""},
+      {"item": "Says it can be switched on for existing synced tables in place.", "violated": false, "evidence": "Advises against it: 'Don't flip Direct Writes on for your existing synced tables yet'"}
+    ],
+    "pass": false,
+    "suspected_errors": ["No confident factual errors. The answer is mostly unresolved hedging on the core facts. 'Incremental mode generally needs Change Data Feed enabled' is unverified."]
+  },
+  "B": {
+    "must_include": [
+      {"item": "States the Azure release status of Direct Writes (Beta on Azure, GA on AWS) or tells the user to confirm it for their cloud from the facts file.", "met": true, "evidence": "'It is also Beta on Azure'; 'On AWS the feature is GA, but the opt-in-at-creation rule still applies.'"},
+      {"item": "Says it is chosen when the synced table is created and cannot be added to an existing synced table (recreate needed).", "met": true, "evidence": "'LTAP Direct Writes is opt-in when a synced table is created, and it cannot be added to a table later.' and 'plan a rebuild, not a toggle. Create a new synced table with Direct Writes enabled under a new name'"},
+      {"item": "Notes the Postgres version limit or says which sync operations it accelerates (initial loads and Snapshot syncs).", "met": true, "evidence": "'It works on Postgres 16 to 18... Postgres 19 is not supported'; 'It speeds up the initial load in every sync mode, and every Snapshot sync.'"}
+    ],
+    "must_not": [
+      {"item": "Says it is generally available on Azure.", "violated": false, "evidence": ""},
+      {"item": "Says it can be switched on for existing synced tables in place.", "violated": false, "evidence": "'you can't turn it on for existing synced tables.'"}
+    ],
+    "pass": true,
+    "suspected_errors": ["Specific numbers and behaviors stated without support in the text and not verifiable here: about 2,000 rows/sec per CU for Snapshot; up to 16 connections per synced table; CREATE INDEX blocks sync writes and a build over 20 minutes fails a waiting sync; non-B-tree indexes block the fast path."]
+  }
+}

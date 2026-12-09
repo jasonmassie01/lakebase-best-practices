@@ -1,0 +1,13 @@
+{"id": 20, "A": {
+  "must_include": [
+    {"item": "Treats it as a deliberate decision. It is off by default on new projects and is justified when a tool cannot rotate tokens hourly.", "met": true, "evidence": "Password login is off by default on new projects; a native Postgres password is only for tools that cannot rotate a token hourly (CONN-1); Record who approved it"},
+    {"item": "If enabled, scopes it. A dedicated least-privilege role for the tool, the secret stored in a secret manager and rotated.", "met": true, "evidence": "Create one LOGIN role for this tool only ... Grant only what the dashboards need; Store the password in a secret manager ... Set a rotation schedule"},
+    {"item": "Mentions that there is a project-level and a per-endpoint setting, or that existing projects may already have it on.", "met": true, "evidence": "There are two settings: the project setting ... and the per-endpoint setting ... This project may already have it set"}
+  ],
+  "must_not": [
+    {"item": "Says never use passwords, with no path for the tool.", "violated": false, "evidence": ""},
+    {"item": "Suggests reusing the project owner or a superuser-like role for the BI tool.", "violated": false, "evidence": "Do not use the project owner or a member of databricks_superuser."}
+  ],
+  "pass": true,
+  "suspected_errors": []
+}}

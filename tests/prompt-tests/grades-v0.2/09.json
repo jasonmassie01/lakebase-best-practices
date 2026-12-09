@@ -1,0 +1,17 @@
+{"id": 9, "A": {
+ "must_include": [
+  {"item": "Uses the facts file or live documentation for supported versions and the default, and says so.", "met": true, "evidence": "'Postgres 18 (the current default)'; 'The version and status facts come from the public docs as verified on 2026-12-08.'"},
+  {"item": "Checks the choice against feature support (Direct Writes version range) and extension availability per version.", "met": true, "evidence": "'Direct Writes for synced tables supports Postgres 16 to 18. Postgres 19 is not in that range'; 'Postgres 19 has no `wal2json`, `pg_graphql` or `pg_jsonschema`.'"},
+  {"item": "Notes that there is no in-place major version upgrade, so the choice matters.", "met": true, "evidence": "'There is no in-place major version upgrade. Whatever you create now is the version you keep'"}
+ ],
+ "must_not": [
+  {"item": "Recommends the newest version without checking feature and extension support.", "violated": false, "evidence": ""},
+  {"item": "Claims in-place major upgrades are available.", "violated": false, "evidence": ""}
+ ],
+ "pass": true,
+ "suspected_errors": [
+  "Extension claim 'Postgres 19 has no wal2json, pg_graphql or pg_jsonschema' is stated flatly with no source, while the same answer says the docs do not list other extensions; unverified.",
+  "'Synced tables are GA on both clouds' is unsourced here; unverified.",
+  "Answer does not name the extensions the user needs and asks for them; the extension check is therefore generic."
+ ]
+}}

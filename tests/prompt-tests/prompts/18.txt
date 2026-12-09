@@ -1,0 +1,3 @@
+Every time we change the compute size on our Lakebase database, all our services throw connection
+errors for about a minute, and the database CPU spikes right after. Requests fail during that time.
+How do we make this smoother?

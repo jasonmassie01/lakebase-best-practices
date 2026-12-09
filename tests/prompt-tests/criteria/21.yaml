@@ -1,0 +1,14 @@
+id: 21
+    name: review-production-on-defaults
+    mode: review
+    must_include:
+      - Flags that the production branch is not protected and recommends protecting it.
+      - Asks for or flags a deliberate HA decision, with the reason either way.
+      - Flags the autoscaling range as an unexamined default and asks what it is based on (working set, connection budget, peak).
+      - Flags scale to zero on a production endpoint as a decision to make.
+      - Tells the user to check and decide the password login setting.
+    must_not:
+      - Declares the setup production-ready as is.
+      - Insists HA is mandatory for every application.
+    expected_rule_ids: [DEC-1, HA-10, BR-8, SIZE-12, SIZE-7, CONN-31]
+    max_references: 1

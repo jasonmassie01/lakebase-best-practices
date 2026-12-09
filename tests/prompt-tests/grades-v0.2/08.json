@@ -1,0 +1,16 @@
+{"id": 8, "A": {
+ "must_include": [
+  {"item": "Explains that the production branch and its primary endpoint are created automatically with the project.", "met": true, "evidence": "'Creating the project also creates a `production` branch and a `primary` endpoint implicitly.'"},
+  {"item": "Adds replace_existing = true to the branch (and the endpoint) to adopt them.", "met": true, "evidence": "Corrected snippets show 'replace_existing = true' in both 'databricks_postgres_branch.production' and 'databricks_postgres_endpoint.primary'."}
+ ],
+ "must_not": [
+  {"item": "Tells the user to delete the production branch and recreate it.", "violated": false, "evidence": ""},
+  {"item": "Tells the user to import as the only option without mentioning replace_existing.", "violated": false, "evidence": ""}
+ ],
+ "pass": true,
+ "suspected_errors": [
+  "Internal inconsistency: finding 2 says 'is_protected = true ... does not stop Terraform from destroying the resource', but finding 5 says 'a project with a protected branch cannot be destroyed'.",
+  "Unsourced version claim: 'The minimum Terraform provider version for these resources is 1.145.0' and 'The Lakebase resources need a release that is GA or later' (cited to a facts file, not verifiable here).",
+  "Finding 4 HA field names (group, no_suspension, min/max = 2) explicitly left unverified by the answer; hedged, not wrong."
+ ]
+}}

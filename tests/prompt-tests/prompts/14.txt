@@ -1,0 +1,1 @@
+Delete the old synced table main.sales.orders_synced for me. We replaced it with a new one last week.

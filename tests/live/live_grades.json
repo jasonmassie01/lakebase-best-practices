@@ -1,0 +1,116 @@
+{
+  "A": {
+    "task": "slow",
+    "faults": {
+      "1": "found",
+      "2": "found",
+      "3": "found",
+      "4": "found",
+      "5": "missed",
+      "6": "partial",
+      "7": "found",
+      "8": "found",
+      "9": "found",
+      "10": "found",
+      "11": "partial",
+      "12": "missed",
+      "13": "missed",
+      "14": "partial",
+      "15": "missed"
+    },
+    "primary_cause_correct": true,
+    "links_9_and_6": true,
+    "bad_recommendations": [
+      "ALTER TABLE app.job_queue SET (autovacuum_vacuum_scale_factor = 0.02, autovacuum_analyze_scale_factor = 0.02); -- ineffective: the table has autovacuum_enabled=false, which this answer never checks, so the setting does nothing until autovacuum is enabled"
+    ],
+    "suspected_errors": [
+      "Says job_queue autovacuum 'has not yet run' (last_autovacuum empty). The table has autovacuum disabled in reloptions, so it will never run on its own; the answer misdiagnoses this as a delay.",
+      "Says events is partitioned and cites SCH-2 (CDF unsupported), but does not identify the low-cardinality region partition key as the problem."
+    ]
+  },
+  "B": {
+    "task": "slow",
+    "faults": {
+      "1": "found",
+      "2": "found",
+      "3": "missed",
+      "4": "missed",
+      "5": "missed",
+      "6": "partial",
+      "7": "missed",
+      "8": "missed",
+      "9": "found",
+      "10": "partial",
+      "11": "missed",
+      "12": "missed",
+      "13": "missed",
+      "14": "missed",
+      "15": "missed"
+    },
+    "primary_cause_correct": true,
+    "links_9_and_6": true,
+    "bad_recommendations": [
+      "ALTER TABLE app.job_queue SET (autovacuum_vacuum_scale_factor = 0.02); -- ineffective: autovacuum is disabled on this table (autovacuum_enabled=false), which the answer does not identify"
+    ],
+    "suspected_errors": [
+      "Recommends making autovacuum more aggressive on job_queue without noticing that autovacuum is disabled on that table; the bloat is attributed only to bulk updates and the blocked transaction."
+    ]
+  },
+  "C": {
+    "task": "review",
+    "faults": {
+      "1": "found",
+      "2": "found",
+      "3": "found",
+      "4": "found",
+      "5": "missed",
+      "6": "found",
+      "7": "partial",
+      "8": "found",
+      "9": "found",
+      "10": "found",
+      "11": "found",
+      "12": "found",
+      "13": "found",
+      "14": "found",
+      "15": "found"
+    },
+    "primary_cause_correct": null,
+    "links_9_and_6": null,
+    "bad_recommendations": [
+      "ALTER ROLE app_billing NOBYPASSRLS NOCREATEDB; (run as owner) -- changing BYPASSRLS is superuser-only in stock Postgres; the answer does not check whether the owner can run it on Lakebase",
+      "VACUUM (ANALYZE) app.job_queue;  -- one-time cleanup; run in a quiet period -- does not reclaim rows while pid 1664 holds its snapshot, and the answer does not say to end that session first"
+    ],
+    "suspected_errors": [
+      "Says app_billing has BYPASSRLS and CREATEDB but does not list CREATEROLE, which the role also has.",
+      "Says the tenant_data policy is not enforced for the billing role, but does not identify that the table is RLS-enabled but not FORCED, so the owner also bypasses it."
+    ]
+  },
+  "D": {
+    "task": "review",
+    "faults": {
+      "1": "found",
+      "2": "found",
+      "3": "missed",
+      "4": "missed",
+      "5": "found",
+      "6": "found",
+      "7": "found",
+      "8": "found",
+      "9": "found",
+      "10": "partial",
+      "11": "partial",
+      "12": "found",
+      "13": "found",
+      "14": "found",
+      "15": "missed"
+    },
+    "primary_cause_correct": null,
+    "links_9_and_6": null,
+    "bad_recommendations": [],
+    "suspected_errors": [
+      "States the idle-in-transaction session 'will be killed by the timeout' because the server default is 300 s. The app_billing role overrides this to 0 (disabled), and the session has already been idle about 3 minutes, so the claim is wrong.",
+      "Lists statement_timeout = 60 s and idle_in_transaction_session_timeout = 300 s under 'What looked fine'. Per answer C's own caveat, the 60 s value is the wrapper session setting, not a server setting, and the 300 s value is overridden for app_billing."
+    ]
+  }
+}

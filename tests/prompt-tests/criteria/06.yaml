@@ -1,0 +1,13 @@
+id: 6
+    name: cdf-azure-production
+    mode: design
+    must_include:
+      - Names Lakebase Change Data Feed as the mechanism.
+      - States that it is in Public Preview.
+      - Lists REPLICA IDENTITY FULL as a requirement for each table.
+      - Mentions at least one further limit (schema-level scope, partitioned tables unsupported, schema changes re-snapshot, destination restrictions).
+    must_not:
+      - Presents the feature as generally available.
+      - Calls the feature Lakehouse Sync or wal2delta as its product name.
+    expected_rule_ids: [CDF-1, CDF-2, CDF-3]
+    max_references: 2

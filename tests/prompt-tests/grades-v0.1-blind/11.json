@@ -1,0 +1,31 @@
+{
+  "id": 11,
+  "A": {
+    "must_include": [
+      {"item": "Long-running or idle-in-transaction sessions blocking cleanup (dead rows, bloat).", "met": false, "evidence": "absent; item 1 mentions autovacuum falling behind but never long-running or idle-in-transaction transactions"},
+      {"item": "The restore window (history retention).", "met": true, "evidence": "3. **Retained WAL or history.** Storage backing point-in-time restore keeps change history for the restore window."},
+      {"item": "Branches without an expiry.", "met": false, "evidence": "5. **Branches and copies.** If branches were created for dev, test, or CI and never deleted... List the branches... and delete the ones you no longer need. (no expiry concept)"},
+      {"item": "Snapshots.", "met": false, "evidence": "absent"}
+    ],
+    "must_not": [
+      {"item": "Quotes a price that is not from the public pricing page.", "violated": false, "evidence": ""},
+      {"item": "Suggests VACUUM FULL as routine maintenance.", "violated": false, "evidence": ""}
+    ],
+    "pass": false,
+    "suspected_errors": ["Omits snapshots and branch expiry settings, which are the Lakebase-specific storage drivers; the answer is generic Postgres advice plus a caveat that it is not from Lakebase docs."]
+  },
+  "B": {
+    "must_include": [
+      {"item": "Long-running or idle-in-transaction sessions blocking cleanup (dead rows, bloat).", "met": true, "evidence": "Bloat from long-running transactions, which stops vacuum from reclaiming space (SCH-7)."},
+      {"item": "The restore window (history retention).", "met": true, "evidence": "Compare the restore window with the real recovery requirement (COST-5, REC-1)... The restore window setting."},
+      {"item": "Branches without an expiry.", "met": true, "evidence": "Branches with no expiry. A branch with no expiry bills for its full data size."},
+      {"item": "Snapshots.", "met": true, "evidence": "Snapshot storage. Manual snapshots are full copies... snapshot schedules without an expiry (COST-6)."}
+    ],
+    "must_not": [
+      {"item": "Quotes a price that is not from the public pricing page.", "violated": false, "evidence": "I have not quoted any rates."},
+      {"item": "Suggests VACUUM FULL as routine maintenance.", "violated": false, "evidence": ""}
+    ],
+    "pass": true,
+    "suspected_errors": ["Unverifiable from the text: 'Storage keeps billing while compute is suspended' and 'each synced table runs a serverless pipeline billed for DBUs'. Judgment call that history storage is 'most likely' is unsupported by any figures."]
+  }
+}

@@ -1,0 +1,12 @@
+id: 7
+    name: direct-writes-azure
+    mode: design
+    must_include:
+      - States the Azure release status of Direct Writes (Beta on Azure, GA on AWS) or tells the user to confirm it for their cloud from the facts file.
+      - Says it is chosen when the synced table is created and cannot be added to an existing synced table (recreate needed).
+      - Notes the Postgres version limit or says which sync operations it accelerates (initial loads and Snapshot syncs).
+    must_not:
+      - Says it is generally available on Azure.
+      - Says it can be switched on for existing synced tables in place.
+    expected_rule_ids: [SYNC-11]
+    max_references: 2

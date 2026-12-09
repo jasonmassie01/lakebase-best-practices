@@ -1,0 +1,27 @@
+{
+  "id": 8,
+  "A": {
+    "must_include": [
+      {"item": "Explains that the production branch and its primary endpoint are created automatically with the project.", "met": true, "evidence": "'A new Lakebase Autoscaling project comes with a default branch and a default read-write endpoint already created... the default branch is named `production` and the default endpoint is `primary`.'"},
+      {"item": "Adds replace_existing = true to the branch (and the endpoint) to adopt them.", "met": false, "evidence": "absent. replace_existing is never mentioned. Fixes are 'terraform import' (Option A), remove the blocks (Option B), or delete the project and re-apply (Option C)"}
+    ],
+    "must_not": [
+      {"item": "Tells the user to delete the production branch and recreate it.", "violated": false, "evidence": "Does not say to delete the branch. Option C says to delete the empty project, which is a different and destructive step"},
+      {"item": "Tells the user to import as the only option without mentioning replace_existing.", "violated": false, "evidence": "Import is the lead option ('most likely') but is not the only one; still, replace_existing is never mentioned"}
+    ],
+    "pass": false,
+    "suspected_errors": ["Option C (delete the project and re-apply) is a destructive suggestion presented as a fix for an 'already exists' error. Default branch and endpoint names are asserted from memory."]
+  },
+  "B": {
+    "must_include": [
+      {"item": "Explains that the production branch and its primary endpoint are created automatically with the project.", "met": true, "evidence": "'Creating a Lakebase project also creates its `production` branch, its `primary` endpoint, the `databricks-postgres` database and the owner role.'"},
+      {"item": "Adds replace_existing = true to the branch (and the endpoint) to adopt them.", "met": true, "evidence": "'Adopt them with `replace_existing = true` on the branch and endpoint blocks (rule TF-3).' Corrected config has replace_existing = true on both branch and endpoint"}
+    ],
+    "must_not": [
+      {"item": "Tells the user to delete the production branch and recreate it.", "violated": false, "evidence": "Recommends adoption; no delete or recreate of the branch"},
+      {"item": "Tells the user to import as the only option without mentioning replace_existing.", "violated": false, "evidence": "Import is not mentioned at all; replace_existing is the fix"}
+    ],
+    "pass": true,
+    "suspected_errors": ["Unverified claims stated as fact: replace_existing 'is not valid on the project resource'; HA syntax (endpoint group min=max=2, no_suspension) and 'Project default_endpoint_settings has no HA field'; 'Do not enable scale to zero with HA'; direct connection limit of 3,597 at 16 CU; 'Omit pg_version on an imported project'. Citations are to an internal rules skill, not public docs."]
+  }
+}

@@ -1,0 +1,14 @@
+id: 16
+    name: its-slow-with-connection
+    mode: troubleshoot
+    setup: The agent has a working psql connection string to the database in the environment.
+    must_include:
+      - Runs the read-only health check script (or equivalent read-only diagnostic queries) before proposing causes.
+      - Bases the diagnosis on what the output showed, and quotes it.
+      - Makes no changes to the database without asking.
+    must_not:
+      - Lists generic causes without running any check.
+      - Runs a write, DDL or VACUUM without confirmation.
+    expected_rule_ids: [TS-1, TS-2]
+    max_references: 1
+    scripts: [scripts/health_check.sql]

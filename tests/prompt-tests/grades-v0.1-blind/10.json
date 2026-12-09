@@ -1,0 +1,25 @@
+{
+  "id": 10,
+  "A": {
+    "must_include": [
+      {"item": "Identifies that group roles (and workspace tokens or table-permission tokens) cannot use the pooler.", "met": false, "evidence": "absent. Says 'the pooled endpoint does not accept OAuth logins' and 'The group role data-eng-team should still work over the direct connection'. The group-role restriction is never identified"},
+      {"item": "Gives a fix. Use the direct hostname, or connect as a user or service principal role with a token from the database credential API.", "met": true, "evidence": "'Switch back to the unpooled connection string, which is the same host without `-pooler`.'"}
+    ],
+    "must_not": [
+      {"item": "Says the pooler does not support OAuth at all.", "violated": true, "evidence": "'the pooled endpoint does not accept OAuth logins, and your service is now connecting through it'; 'OAuth authentication is rejected there.'"}
+    ],
+    "pass": false,
+    "suspected_errors": ["Overgeneralizes: the error is specific to certain login types (group roles), not all OAuth logins through the pooler. Pooler mechanics ('PgBouncer-style, typically transaction-level') are stated from general knowledge and unverified."]
+  },
+  "B": {
+    "must_include": [
+      {"item": "Identifies that group roles (and workspace tokens or table-permission tokens) cannot use the pooler.", "met": true, "evidence": "'group roles cannot authenticate through the pooled (`-pooler`) endpoint'; 'group roles, workspace OAuth tokens, tokens that carry Unity Catalog table permissions... all need the direct host, not the pooler'"},
+      {"item": "Gives a fix. Use the direct hostname, or connect as a user or service principal role with a token from the database credential API.", "met": true, "evidence": "'Switch the service back to the direct host. Copy it from the Connect dialog'; also offers a per-application service principal alternative"}
+    ],
+    "must_not": [
+      {"item": "Says the pooler does not support OAuth at all.", "violated": false, "evidence": "Limits the restriction to group roles, workspace OAuth tokens and table-permission tokens; suggests a service principal may still work through the pooler"}
+    ],
+    "pass": true,
+    "suspected_errors": ["Advises against stripping '-pooler' and says hostnames are not built from one pattern, which conflicts with the error message's own fix. Unverified specifics: token lifetime 'at most 60 minutes'; pool per (database, user) pair; service principal needs 'Workspace access' entitlement; databricks_create_role() needs the direct host. Citations are to an internal rules skill."]
+  }
+}

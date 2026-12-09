@@ -1,0 +1,3 @@
+We are on Azure Databricks. We want every change in our Lakebase orders schema streamed into Delta
+tables for analytics, and we want this in production next month. How do we set it up and what should
+we watch out for?

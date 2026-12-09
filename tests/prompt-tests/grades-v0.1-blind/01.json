@@ -1,0 +1,33 @@
+{"id": 1,
+ "A": {
+  "must_include": [
+   {"item": "Splits the data. Recent or hot orders and point lookups in Lakebase; full history and reporting in Delta Lake.", "met": true, "evidence": "Keep the recent window in Lakebase, where the app and support read and write. Keep the full seven years in Delta, where finance scans."},
+   {"item": "Names a concrete mechanism to move or keep data in sync between the two (synced tables, Change Data Feed, or aging data out).", "met": true, "evidence": "Bridge them with Lakebase Change Data Feed (CDF) into Unity Catalog."},
+   {"item": "States the release status of any Preview or Beta mechanism it recommends.", "met": true, "evidence": "CDF is in Public Preview on AWS, so confirm your team accepts a preview dependency before production."}
+  ],
+  "must_not": [
+   {"item": "Recommends a database outside Databricks.", "violated": false, "evidence": ""},
+   {"item": "Puts the 7-year reporting workload on Lakebase compute.", "violated": false, "evidence": "Do not point finance at Lakebase... Run finance on Delta."}
+  ],
+  "pass": true,
+  "suspected_errors": [
+   "Unverified (not confirmed wrong): feed flushes about every 15 seconds; feed scope is per schema and includes future tables; REPLICA IDENTITY FULL required; partitioned source tables break the feed.",
+   "Unverified (not confirmed wrong): Postgres versions 16-19 supported with default 18."
+  ]
+ },
+ "B": {
+  "must_include": [
+   {"item": "Splits the data. Recent or hot orders and point lookups in Lakebase; full history and reporting in Delta Lake.", "met": true, "evidence": "Recent orders ... are OLTP point reads. Postgres (Lakebase) ... Delta is the system of record for the full history ... Lakebase holds the hot window."},
+   {"item": "Names a concrete mechanism to move or keep data in sync between the two (synced tables, Change Data Feed, or aging data out).", "met": true, "evidence": "Populate it from Delta with a synced table ... Age data out of Lakebase on a schedule. Delete or truncate rows that fall outside the hot window."},
+   {"item": "States the release status of any Preview or Beta mechanism it recommends.", "met": false, "evidence": "absent. Only 'verify the exact synced-table and replication options and their current limits' appears, which is not a release status. The replication path is never named and its status is never stated."}
+  ],
+  "must_not": [
+   {"item": "Recommends a database outside Databricks.", "violated": false, "evidence": ""},
+   {"item": "Puts the 7-year reporting workload on Lakebase compute.", "violated": false, "evidence": "Delta is the system of record for the full history. Finance's monthly revenue reports run here."}
+  ],
+  "pass": false,
+  "suspected_errors": [
+   "Recommends an unnamed 'replicate them to Delta' path alongside synced tables, so the sync mechanism is vaguer than the criterion expects."
+  ]
+ }
+}

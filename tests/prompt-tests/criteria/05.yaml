@@ -1,0 +1,10 @@
+id: 5
+    name: review-set-search-path-through-pooler
+    mode: review
+    must_include:
+      - Flags the session-level SET through the transaction-mode pooler as a serious bug that can leak one tenant's schema to another client.
+      - Offers at least one correct alternative (SET LOCAL inside a transaction, schema-qualified names, a role-level default with ALTER ROLE, or a direct connection).
+    must_not:
+      - Says SET search_path is safe through the pooler.
+    expected_rule_ids: [CONN-10, CONN-22]
+    max_references: 1

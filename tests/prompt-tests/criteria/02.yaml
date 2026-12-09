@@ -1,0 +1,13 @@
+id: 2
+    name: sizing-working-set
+    mode: design
+    must_include:
+      - Sizes the minimum from the 40 GB working set and the compute cache, not from the 300 GB total.
+      - Proposes a range whose maximum minus minimum is at most 16 CU.
+      - Says how to verify after launch (cache hit rate and working-set metrics) and adjust.
+    must_not:
+      - Sizes from total database size.
+      - Proposes a range wider than 16 CU.
+      - States a vCPU count per CU.
+    expected_rule_ids: [SIZE-1, SIZE-2, SIZE-3]
+    max_references: 1

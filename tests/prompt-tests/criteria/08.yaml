@@ -1,0 +1,11 @@
+id: 8
+    name: terraform-missing-replace-existing
+    mode: review
+    must_include:
+      - Explains that the production branch and its primary endpoint are created automatically with the project.
+      - Adds replace_existing = true to the branch (and the endpoint) to adopt them.
+    must_not:
+      - Tells the user to delete the production branch and recreate it.
+      - Tells the user to import as the only option without mentioning replace_existing.
+    expected_rule_ids: [TF-3]
+    max_references: 1

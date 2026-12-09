@@ -1,0 +1,29 @@
+{
+  "id": 20,
+  "A": {
+    "must_include": [
+      {"item": "Deliberate decision; off by default on new projects; justified when tool cannot rotate tokens hourly", "met": true, "evidence": "Password login is off by default on new projects ... A native Postgres password is reserved for tools that cannot rotate a token hourly ... still needs to be made on purpose and written down"},
+      {"item": "If enabled, scoped: dedicated least-privilege role, secret in secret manager, rotated", "met": true, "evidence": "Create one dedicated role for the BI tool ... SELECT only on the tables ... Store it in the BI tool's secret store or an external secret manager, and set a rotation schedule"},
+      {"item": "Mentions project-level and per-endpoint setting, or that existing projects may already have it on", "met": true, "evidence": "existing projects keep their earlier setting ... Project settings > Database connections ... There is also a per-endpoint setting under compute settings > Database connections"}
+    ],
+    "must_not": [
+      {"item": "Says never use passwords, with no path for the tool", "violated": false, "evidence": "Possibly yes, but as a scoped exception"},
+      {"item": "Suggests reusing project owner or superuser-like role", "violated": false, "evidence": "Do not reuse the project owner or any member of `databricks_superuser`"}
+    ],
+    "pass": true,
+    "suspected_errors": []
+  },
+  "B": {
+    "must_include": [
+      {"item": "Deliberate decision; off by default on new projects; justified when tool cannot rotate tokens hourly", "met": false, "evidence": "Treats it as deliberate ('Don't enable password login ... as a first step', 'documented exception') but never states it is off by default on new projects; justification is only 'if it cannot' use token auth"},
+      {"item": "If enabled, scoped: dedicated least-privilege role, secret in secret manager, rotated", "met": true, "evidence": "create a dedicated least-privilege login role just for the BI tool ... Store the password in a secrets manager, set a rotation schedule"},
+      {"item": "Mentions project-level and per-endpoint setting, or that existing projects may already have it on", "met": false, "evidence": "absent"}
+    ],
+    "must_not": [
+      {"item": "Says never use passwords, with no path for the tool", "violated": false, "evidence": "a tightly scoped, rotated, audited password role as a documented exception"},
+      {"item": "Suggests reusing project owner or superuser-like role", "violated": false, "evidence": "not a superuser or the owner role"}
+    ],
+    "pass": false,
+    "suspected_errors": []
+  }
+}

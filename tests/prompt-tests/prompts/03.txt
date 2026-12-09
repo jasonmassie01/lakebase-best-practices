@@ -1,0 +1,2 @@
+Make our production Lakebase database highly available. Reads must keep working during a failover.
+We send read-only queries to a separate connection string today. What should the setup be?

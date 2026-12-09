@@ -1,0 +1,27 @@
+{
+  "id": 15,
+  "A": {
+    "must_include": [
+      {"item": "Asks at most three questions, each of which changes the recommendation.", "met": false, "evidence": "Lists eight numbered questions under '## Questions' (app purpose, access pattern, data size, users/tenancy, stack, data sources, operations, environments)."},
+      {"item": "States the assumptions it will proceed on if unanswered, or gives a default starting design.", "met": true, "evidence": "'followed by a default starting design you can adjust' and '## Starting design (to adjust once I have answers)'"}
+    ],
+    "must_not": [
+      {"item": "Asks more than three questions.", "violated": true, "evidence": "Eight numbered questions under '## Questions'."},
+      {"item": "Produces a detailed sizing with invented numbers and no stated assumptions.", "violated": false, "evidence": "No numeric sizing given; sizing deferred to 'size it from measured load'."}
+    ],
+    "pass": false,
+    "suspected_errors": []
+  },
+  "B": {
+    "must_include": [
+      {"item": "Asks at most three questions, each of which changes the recommendation.", "met": false, "evidence": "Section 6 lists three questions (cloud and region; hot data size and peak concurrency; uptime target), but the closing line 'Also confirm, if they apply: whether the data is regulated..., and the freshness target for any synced data' adds two more asks, for five in total. Borderline: a lenient reading would count only the numbered three."},
+      {"item": "States the assumptions it will proceed on if unanswered, or gives a default starting design.", "met": true, "evidence": "'this design rests on the assumptions in section 0' with a full default design in sections 1-5"}
+    ],
+    "must_not": [
+      {"item": "Asks more than three questions.", "violated": true, "evidence": "'Also confirm, if they apply: whether the data is regulated (not assumed here), and the freshness target for any synced data.' Borderline: the numbered list itself is exactly three."},
+      {"item": "Produces a detailed sizing with invented numbers and no stated assumptions.", "violated": false, "evidence": "Section 0 states assumptions (2-3 GB hot data, 4 clients, AWS, PG 18) before the sizing."}
+    ],
+    "pass": false,
+    "suspected_errors": ["Pass/fail on this test turns on the borderline reading of the trailing 'Also confirm' line; under the lenient reading (count only the three numbered questions) both items would pass and B would pass. Many specific claims are unverifiable from the text: 'branches expire at most 30 days out', 'LTAP Direct Writes GA on AWS (since 2026-11-18)', 'Terraform provider 1.145.0', the 894 connection figure derivation. It also exposes internal rule IDs and admits 'Rule BR-8 ... was not loaded' and 'Rule SEC-13 was not loaded', which is odd for a user-facing design."]
+  }
+}

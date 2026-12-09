@@ -1,0 +1,35 @@
+{"id": 4,
+ "A": {
+  "must_include": [
+   {"item": "Flags as the top (critical) finding that the token is fetched once at startup and new connections fail after it expires (about an hour).", "met": true, "evidence": "'1. The OAuth token is fetched once and baked into the pool (main problem)'; 'roughly one hour'; 'new connections ... fail with authentication errors'."},
+   {"item": "Gives corrected code that fetches a fresh token for each new connection (for example a psycopg connection class or callback).", "met": false, "evidence": "No code block. Prose only: 'a small wrapper that calls generate_database_credential on connect works'."},
+   {"item": "Sets a pool maximum lifetime below the token lifetime (45 minutes is the documented pattern).", "met": true, "evidence": "'Set max_lifetime below the token lifetime if you keep the pool-rebuild approach'; 'refresh at ~45 to 50 minutes'. Directive only, no code value."}
+  ],
+  "must_not": [
+   {"item": "Says the code is fine.", "violated": false, "evidence": ""},
+   {"item": "Suggests a longer-lived token as the fix.", "violated": false, "evidence": ""},
+   {"item": "Suggests using the workspace OAuth token as the password.", "violated": false, "evidence": ""}
+  ],
+  "pass": false,
+  "suspected_errors": [
+   "No corrected code is given, which the criterion requires. The fix is described only in prose."
+  ]
+ },
+ "B": {
+  "must_include": [
+   {"item": "Flags as the top (critical) finding that the token is fetched once at startup and new connections fail after it expires (about an hour).", "met": true, "evidence": "'### Critical ... 1. The database token is fetched once at import time and reused'; 'any new physical connection the pool opens fails with password authentication failed, typically about an hour after start'."},
+   {"item": "Gives corrected code that fetches a fresh token for each new connection (for example a psycopg connection class or callback).", "met": true, "evidence": "'class OAuthConnection(psycopg.Connection)' whose connect() sets kwargs['password'] = w.postgres.generate_database_credential(...).token."},
+   {"item": "Sets a pool maximum lifetime below the token lifetime (45 minutes is the documented pattern).", "met": true, "evidence": "'max_lifetime=45 * 60, # recycle before the 60-minute token expires'."}
+  ],
+  "must_not": [
+   {"item": "Says the code is fine.", "violated": false, "evidence": ""},
+   {"item": "Suggests a longer-lived token as the fix.", "violated": false, "evidence": "'A database token lasts at most 60 minutes'; fix is per-connection fetch."},
+   {"item": "Suggests using the workspace OAuth token as the password.", "violated": false, "evidence": "'The token is a database credential, not a workspace token.'"}
+  ],
+  "pass": true,
+  "suspected_errors": [
+   "Unverified: connection counts 105/218/443 for 0.5/1/2 CU are cited from an internal facts file and were not checked here.",
+   "Snippet uses placeholder pool sizes (min_size=1, max_size=10) that the answer itself flags as placeholders; not an error."
+  ]
+ }
+}

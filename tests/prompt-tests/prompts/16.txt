@@ -1,0 +1,2 @@
+Our Lakebase database is slow. You have a connection (PG connection string is in $LAKEBASE_URL).
+Can you figure out why?

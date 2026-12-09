@@ -1,0 +1,2 @@
+We want to migrate an 800 GB PostgreSQL 13 database from our own servers to Lakebase with as little
+downtime as we can. What are our options?

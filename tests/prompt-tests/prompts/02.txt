@@ -1,0 +1,3 @@
+Size a Lakebase database for us. The database is about 300 GB in total. Roughly 40 GB of it is hot:
+the last 30 days of rows plus their indexes. Peak load is about 3x the overnight load.
+What compute range should we set?

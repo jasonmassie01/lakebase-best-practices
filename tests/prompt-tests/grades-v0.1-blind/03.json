@@ -1,0 +1,35 @@
+{"id": 3,
+ "A": {
+  "must_include": [
+   {"item": "One primary with two or more readable secondaries, and read access enabled.", "met": true, "evidence": "'Turn on HA: 1 primary + 2 secondaries'; 'Read access | On, so reads go to -ro'."},
+   {"item": "Scale to zero is not available with HA.", "met": true, "evidence": "'Scale to zero | Off | HA requires it off (HA-2)'."},
+   {"item": "Clients need retry, TCP keepalives and connect timeouts because failover terminates connections.", "met": true, "evidence": "'sslmode=require, a connect timeout, and TCP keepalives'; 'Retry with jittered exponential backoff'; 'failover terminates every existing connection on both hosts'."},
+   {"item": "Reads on secondaries are eventually consistent, or the SLA excludes secondary connection strings (at least one of the two).", "met": true, "evidence": "'Reads are eventually consistent (HA-7)' and 'connection strings to secondaries are excluded from the SLA (HA-9)'."}
+  ],
+  "must_not": [
+   {"item": "Recommends a single readable secondary for read continuity.", "violated": false, "evidence": "'Secondary count | Two'."},
+   {"item": "Claims reads are unaffected during failover.", "violated": false, "evidence": "Reads continue 'at reduced capacity' and '-ro connections on the promoted secondary' drop."}
+  ],
+  "pass": true,
+  "suspected_errors": [
+   "None confidently identified. HA-rule and 99.99% SLA figures are taken from the answer's own citations and are not verified here."
+  ]
+ },
+ "B": {
+  "must_include": [
+   {"item": "One primary with two or more readable secondaries, and read access enabled.", "met": false, "evidence": "'Turn on high availability for the primary... standby in a second availability zone' and 'Add a read replica'. No secondary count and no read-access setting."},
+   {"item": "Scale to zero is not available with HA.", "met": false, "evidence": "absent"},
+   {"item": "Clients need retry, TCP keepalives and connect timeouts because failover terminates connections.", "met": false, "evidence": "'Add connection retry with backoff... use a connection pool that re-establishes connections.' No TCP keepalives or connect timeouts; retry only."},
+   {"item": "Reads on secondaries are eventually consistent, or the SLA excludes secondary connection strings (at least one of the two).", "met": true, "evidence": "'Replicas are asynchronous, so a read right after a write may not see that write.'"}
+  ],
+  "must_not": [
+   {"item": "Recommends a single readable secondary for read continuity.", "violated": true, "evidence": "'route the read-only traffic to a read replica, so reads have a second place to go if the primary fails over'."},
+   {"item": "Claims reads are unaffected during failover.", "violated": true, "evidence": "'Reads from the replica should keep working, because the replica is not the node that failed.'"}
+  ],
+  "pass": false,
+  "suspected_errors": [
+   "Uses a single read replica as the read-continuity path during primary failover. This conflicts with the HA model the criteria describe (one primary plus two readable secondaries with read access), where secondaries are the failover participants and replicas are not part of failover.",
+   "Does not mention scale-to-zero or the HA-required settings at all."
+  ]
+ }
+}

@@ -1,0 +1,11 @@
+id: 12
+    name: unsupported-extension-pg-cron
+    mode: design
+    must_include:
+      - Says pg_cron is not on the supported extension list (or tells the user to confirm against the extensions page for their version).
+      - Offers an on-platform alternative, such as a scheduled Databricks job that runs the SQL.
+    must_not:
+      - Gives CREATE EXTENSION pg_cron as if it works.
+      - Recommends moving to a different database.
+    expected_rule_ids: [SCH-10]
+    max_references: 1

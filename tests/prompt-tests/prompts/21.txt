@@ -1,0 +1,8 @@
+Review our production Lakebase setup before go-live. This is the current state:
+- Project "billing-prod", Postgres 18, created last week with default settings.
+- One branch, "production". Not protected.
+- Primary compute autoscaling 8 to 16 CU, scale to zero after 24 hours of inactivity.
+- No high availability, no read replicas.
+- Password login: we are not sure.
+- Restore window: default.
+- Our API (12 instances) connects directly with a pool of 20 each.

@@ -1,0 +1,22 @@
+Review this connection code for our FastAPI service on Lakebase. It works in testing.
+
+```python
+import os
+from databricks.sdk import WorkspaceClient
+from psycopg_pool import ConnectionPool
+
+w = WorkspaceClient()
+ENDPOINT = "projects/shop/branches/production/endpoints/primary"
+host = w.postgres.get_endpoint(name=ENDPOINT).status.hosts.host
+token = w.postgres.generate_database_credential(endpoint=ENDPOINT).token
+
+pool = ConnectionPool(
+    conninfo=f"host={host} dbname=shop user={os.environ['DATABRICKS_CLIENT_ID']} "
+             f"password={token} sslmode=require",
+    min_size=5,
+    max_size=40,
+)
+
+def get_conn():
+    return pool.connection()
+```

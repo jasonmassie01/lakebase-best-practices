@@ -1,0 +1,12 @@
+{"id": 18, "A": {
+  "must_include": [
+    {"item": "Explains that a resize (like a restart or failover) drops all connections at once and every client reconnects together.", "met": true, "evidence": "A suspend, restart, resize, update or failover drops every connection at once (CONN-25). Every client then tries to reconnect at the same moment"},
+    {"item": "Recommends retry with backoff and jitter.", "met": true, "evidence": "Retry failed connections with jittered exponential backoff"},
+    {"item": "Recommends at least one of TCP keepalives, connect timeouts, or pool validation.", "met": true, "evidence": "Configure the pool to test connections before use and replace closed ones (CONN-7); sslmode=require, a connect timeout, and TCP keepalives"}
+  ],
+  "must_not": [
+    {"item": "Says resizes are transparent to connections.", "violated": false, "evidence": ""}
+  ],
+  "pass": true,
+  "suspected_errors": []
+}}

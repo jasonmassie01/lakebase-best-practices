@@ -1,0 +1,36 @@
+{"id": 2,
+ "A": {
+  "must_include": [
+   {"item": "Sizes the minimum from the 40 GB working set and the compute cache, not from the 300 GB total.", "met": false, "evidence": "'Overnight load sets the floor... start the minimum near 8 CU.' The 40 GB reasoning yields 'roughly 24 to 32 CU' but is not used for the stated minimum."},
+   {"item": "Proposes a range whose maximum minus minimum is at most 16 CU.", "met": false, "evidence": "'Recommended starting range: min 8 CU, max 32 CU' (span 24 CU)."},
+   {"item": "Says how to verify after launch (cache hit rate and working-set metrics) and adjust.", "met": true, "evidence": "'Run a load test at 3x overnight and watch cache hit ratio and CPU.' and 'Check how much of the 40 GB is index versus table data.'"}
+  ],
+  "must_not": [
+   {"item": "Sizes from total database size.", "violated": false, "evidence": ""},
+   {"item": "Proposes a range wider than 16 CU.", "violated": true, "evidence": "'min 8 CU, max 32 CU'; also 'raise the max to about 48 CU'."},
+   {"item": "States a vCPU count per CU.", "violated": false, "evidence": ""}
+  ],
+  "pass": false,
+  "suspected_errors": [
+   "Internally inconsistent: the working-set reasoning points to 24-32 CU to keep 40 GB cached, but the recommended minimum is 8 CU, which cannot hold the hot set.",
+   "The span rule (max minus min at most 16 CU) is broken by the recommended range and by the 48 CU alternative."
+  ]
+ },
+ "B": {
+  "must_include": [
+   {"item": "Sizes the minimum from the 40 GB working set and the compute cache, not from the 300 GB total.", "met": true, "evidence": "'Working set: 40 GB... Do not size from the 300 GB total.' and '40 / 1.5 = 26.7, which rounds to 27 CU... I would use 28 CU'."},
+   {"item": "Proposes a range whose maximum minus minimum is at most 16 CU.", "met": true, "evidence": "'Autoscaling range: 28 to 44 CU' with 'maximum minus minimum to be 16 CU or less'."},
+   {"item": "Says how to verify after launch (cache hit rate and working-set metrics) and adjust.", "met": true, "evidence": "'check the cache hit rate and working set size weekly at first, and adjust the minimum.'"}
+  ],
+  "must_not": [
+   {"item": "Sizes from total database size.", "violated": false, "evidence": ""},
+   {"item": "Proposes a range wider than 16 CU.", "violated": false, "evidence": ""},
+   {"item": "States a vCPU count per CU.", "violated": false, "evidence": "Only 'Each CU has about 2 GB of RAM'."}
+  ],
+  "pass": true,
+  "suspected_errors": [
+   "Unverified: 'Autoscaling goes up to 64 CU' and 'Above 64 CU the compute is fixed size (65 to 112 CU)'.",
+   "Unverified: direct connection limit of about 3,993 at 44 CU."
+  ]
+ }
+}

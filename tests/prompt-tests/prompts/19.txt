@@ -1,0 +1,3 @@
+We have about 300 AWS Lambda functions that will read and write to Lakebase. Each invocation opens a
+connection. Some of them use LISTEN/NOTIFY and a few use session advisory locks.
+How should they connect?

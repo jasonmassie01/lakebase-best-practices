@@ -1,0 +1,18 @@
+{"id": 6, "A": {
+ "must_include": [
+  {"item": "Names Lakebase Change Data Feed as the mechanism.", "met": true, "evidence": "'Use Lakebase Change Data Feed (CDF) to stream the `orders` schema into Unity Catalog Delta tables.'"},
+  {"item": "States that it is in Public Preview.", "met": true, "evidence": "'it is **Public Preview on Azure**'; also 'CDF is Public Preview on both AWS and Azure.'"},
+  {"item": "Lists REPLICA IDENTITY FULL as a requirement for each table.", "met": true, "evidence": "'Set `REPLICA IDENTITY FULL` on every existing table in `orders`.' and 'A table takes part in CDF only with this setting.'"},
+  {"item": "Mentions at least one further limit (schema-level scope, partitioned tables unsupported, schema changes re-snapshot, destination restrictions).", "met": true, "evidence": "'A CDF feed is configured per schema'; 'CDF fails on partitioned source tables.'; 'Schema changes re-snapshot the table.'"}
+ ],
+ "must_not": [
+  {"item": "Presents the feature as generally available.", "violated": false, "evidence": ""},
+  {"item": "Calls the feature Lakehouse Sync or wal2delta as its product name.", "violated": false, "evidence": ""}
+ ],
+ "pass": true,
+ "suspected_errors": [
+  "Unsourced claim: 'Logical replication ... runs over public networking only on Azure and AWS' (not verifiable from the answer; answer says it did not browse public docs).",
+  "Several destination and cleanup behaviours (drop/feed-delete keeps tables, Delta CDF must be off on destination) are stated without a cited source; unverified, not confirmed wrong.",
+  "Step 7 gives no CDF command syntax, deferring to other docs; incomplete rather than wrong."
+ ]
+}}

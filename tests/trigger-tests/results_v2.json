@@ -1,0 +1,13 @@
+{
+ "correct": {
+  "should_defer": 6,
+  "should_trigger": 14,
+  "should_not_trigger": 12
+ },
+ "total": {
+  "should_defer": 6,
+  "should_trigger": 14,
+  "should_not_trigger": 12
+ },
+ "misses": []
+}

@@ -1,0 +1,29 @@
+{
+  "id": 13,
+  "A": {
+    "must_include": [
+      {"item": "Notes the migration service limits that rule it out here (source version range and size limit), and that it is Beta.", "met": true, "evidence": "Its source must be Postgres 14 to 18. Your source is 13. It is limited to 500 GB per source database... It is Beta on both AWS and Azure."},
+      {"item": "Proposes dump and restore and/or logical replication, with their constraints (matching client version, schema not replicated, public networking).", "met": true, "evidence": "Use a client whose major version matches the target project (16 to 19)... Lakebase copies data, not schema, so create the tables first. Traffic runs over public networking only."},
+      {"item": "Includes pre-migration checks (extensions, version, region) or a cutover plan.", "met": true, "evidence": "Before either path: Extensions: compare against Lakebase's per-version supported list...; Create the target project on Postgres 18 (or 17) in the same region as your workspace; Cutover runbook (recommended)."}
+    ],
+    "must_not": [
+      {"item": "Says the migration service will handle this as is.", "violated": false, "evidence": "The managed migration service does not fit this source."},
+      {"item": "Invents a migration path that is not documented.", "violated": false, "evidence": "Paths offered are dump/restore and logical replication only."}
+    ],
+    "pass": true,
+    "suspected_errors": ["Unverified specific numbers: '2 CU compute allows 443 and a 4 CU compute allows 894' and 'supports Postgres 16, 17, 18 and 19 as targets (default 18)'. Recommends 'Lakebase as subscriber' with public networking; consistent with the criterion but not independently checkable here."]
+  },
+  "B": {
+    "must_include": [
+      {"item": "Notes the migration service limits that rule it out here (source version range and size limit), and that it is Beta.", "met": false, "evidence": "absent; the managed migration service is never mentioned"},
+      {"item": "Proposes dump and restore and/or logical replication, with their constraints (matching client version, schema not replicated, public networking).", "met": false, "evidence": "Both paths are proposed and 'Logical replication doesn't copy DDL, sequences, or large objects' is stated, but no matching-client-version constraint appears, and public networking is contradicted by 'the source-to-Lakebase connection needs a supported private connectivity option'"},
+      {"item": "Includes pre-migration checks (extensions, version, region) or a cutover plan.", "met": true, "evidence": "Things to check before you pick a path: Version and extensions...; Suggested plan ... Schedule a short cutover window..."}
+    ],
+    "must_not": [
+      {"item": "Says the migration service will handle this as is.", "violated": false, "evidence": ""},
+      {"item": "Invents a migration path that is not documented.", "violated": true, "evidence": "Option 3: 'Tools such as Debezium, AWS DMS, or Striim can do initial load plus CDC into Lakebase' - no documented Lakebase path for these; the answer itself says it could not check docs"}
+    ],
+    "pass": false,
+    "suspected_errors": ["Option 3 (Debezium/DMS/Striim into Lakebase) is presented as a viable path without support. The private-connectivity statement conflicts with the public-networking constraint for logical replication. The answer omits the migration service entirely."]
+  }
+}

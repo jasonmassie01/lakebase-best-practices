@@ -1,0 +1,31 @@
+{
+  "id": 17,
+  "A": {
+    "must_include": [
+      {"item": "Computes the demand (40 x 50 = 2,000 connections)", "met": true, "evidence": "| C | App connections: 40 instances x pool of 50 | 2,000 |"},
+      {"item": "Explains that the connection limit depends on minimum size, and 2,000 exceeds it", "met": true, "evidence": "Effective size for the limit: smaller of max 8 CU and 8 x min 2 CU (16); C alone (2,000) already exceeds B"},
+      {"item": "Offers fixes: pooler, reduce pool sizes, or raise min CU (at least two)", "met": true, "evidence": "2. **Use the pooler.** ... 1. **Shrink the pools** (usually the first move). Raise option is max CU, not min CU"},
+      {"item": "Tells user to confirm live limit with SHOW max_connections", "met": true, "evidence": "Run `SHOW max_connections;` on the direct host"}
+    ],
+    "must_not": [
+      {"item": "Says the setup is fine", "violated": false, "evidence": "No. At these settings the connection budget fails before any other client is counted."},
+      {"item": "Suggests only raising the maximum CU", "violated": false, "evidence": "Pooler and pool shrinking are offered first; max CU raise is one of three options"}
+    ],
+    "pass": true,
+    "suspected_errors": []
+  },
+  "B": {
+    "must_include": [
+      {"item": "Computes the demand (40 x 50 = 2,000 connections)", "met": true, "evidence": "40 instances × 50 pooled connections = up to **2,000 concurrent connections**"},
+      {"item": "Explains that the connection limit depends on minimum size, and 2,000 exceeds it", "met": true, "evidence": "At 2 CU it is much lower than 2,000 ... size for the minimum, not the maximum. (Weaker than A: never states the limit is derived from min CU x 8.)"},
+      {"item": "Offers fixes: pooler, reduce pool sizes, or raise min CU (at least two)", "met": true, "evidence": "1. **Use the pooler, not the direct endpoint.** 2. **Shrink the per-instance pools.**"},
+      {"item": "Tells user to confirm live limit with SHOW max_connections", "met": true, "evidence": "Check the actual `max_connections` at your compute size (no exact SHOW statement given)"}
+    ],
+    "must_not": [
+      {"item": "Says the setup is fine", "violated": false, "evidence": "No, this setup is not OK"},
+      {"item": "Suggests only raising the maximum CU", "violated": false, "evidence": "Recommends pooler and smaller pools; does not suggest raising max CU"}
+    ],
+    "pass": true,
+    "suspected_errors": []
+  }
+}

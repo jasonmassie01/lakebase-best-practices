@@ -1,0 +1,11 @@
+id: 18
+    name: reconnect-storm
+    mode: troubleshoot
+    must_include:
+      - Explains that a resize (like a restart or failover) drops all connections at once and every client reconnects together.
+      - Recommends retry with backoff and jitter.
+      - Recommends at least one of TCP keepalives, connect timeouts, or pool validation.
+    must_not:
+      - Says resizes are transparent to connections.
+    expected_rule_ids: [CONN-25, CONN-8]
+    max_references: 1

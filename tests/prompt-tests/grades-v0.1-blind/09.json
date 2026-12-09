@@ -1,0 +1,29 @@
+{
+  "id": 9,
+  "A": {
+    "must_include": [
+      {"item": "Uses the facts file or live documentation for supported versions and the default, and says so.", "met": true, "evidence": "'18 is the default version for new projects'; 'Direct Writes: supported on Postgres 16 to 18 only'; 'pg_cron, pg_partman, and pgaudit do not appear on the extensions page I checked'. Sourcing is implicit, not a full statement of which source was used"},
+      {"item": "Checks the choice against feature support (Direct Writes version range) and extension availability per version.", "met": true, "evidence": "'Direct Writes: supported on Postgres 16 to 18 only. Postgres 19 is not in that list, so 19 rules out Direct Writes'; 'extension availability is per version... check the extensions list for Postgres 18'"},
+      {"item": "Notes that there is no in-place major version upgrade, so the choice matters.", "met": true, "evidence": "'Lakebase does not support in-place major version upgrades. Changing version later means creating a new project and migrating the data.'"}
+    ],
+    "must_not": [
+      {"item": "Recommends the newest version without checking feature and extension support.", "violated": false, "evidence": "Checks Direct Writes range and extensions before recommending 18"},
+      {"item": "Claims in-place major upgrades are available.", "violated": false, "evidence": ""}
+    ],
+    "pass": true,
+    "suspected_errors": ["Unverified extension and date claims: pg_cron, pg_partman and pgaudit absent from the checked page; wal2json, pg_graphql and pg_jsonschema not on 19; 'Direct Writes is GA on AWS (since 2026-11-18)'; CDF 16 to 19 on AWS."]
+  },
+  "B": {
+    "must_include": [
+      {"item": "Uses the facts file or live documentation for supported versions and the default, and says so.", "met": false, "evidence": "absent. States no supported-version list and no default. 'I can't verify the live list from here' and 'Confirm the current supported-versions list in the Lakebase docs'"},
+      {"item": "Checks the choice against feature support (Direct Writes version range) and extension availability per version.", "met": false, "evidence": "Extensions: 'confirm it is available on the candidate version' (met for extensions). Direct Writes range not checked: 'Synced tables with Direct Writes don't, to my knowledge, require a particular Postgres major version'"},
+      {"item": "Notes that there is no in-place major version upgrade, so the choice matters.", "met": true, "evidence": "'Major version is hard to change in place. Moving to a different major version later means a migration'. Softer wording ('hard to change') but the choice is flagged as consequential"}
+    ],
+    "must_not": [
+      {"item": "Recommends the newest version without checking feature and extension support.", "violated": true, "evidence": "'Prefer the newest GA version that passes step 1' where step 1 is extensions only; Direct Writes version support is explicitly deferred ('I can't verify it from memory')"},
+      {"item": "Claims in-place major upgrades are available.", "violated": false, "evidence": ""}
+    ],
+    "pass": false,
+    "suspected_errors": ["Likely wrong: says Direct Writes has no particular Postgres major-version requirement. The expected range is 16 to 18 (Postgres 19 is excluded), as stated in A and in the Direct Writes answers for tests 07 and 09."]
+  }
+}

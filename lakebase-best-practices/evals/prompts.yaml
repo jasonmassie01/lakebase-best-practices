@@ -1,0 +1,415 @@
+# Behavior tests for lakebase-best-practices.
+# Run each prompt with and without the skill. Grade against must_include and must_not.
+# Record: pass or fail, rule IDs cited, reference files loaded, tokens loaded.
+# max_references counts files under references/ (facts-*.md included). Examples and scripts are listed separately.
+# Connection tests (release gate: all must pass): 4, 5, 10, 17, 18, 19, 20.
+
+version: 1
+tests:
+  - id: 1
+    name: placement-order-history
+    mode: design
+    prompt: |
+      We run an e-commerce app on Databricks (AWS). The orders table gets about 2 million new rows a day
+      and we keep 7 years of history. The app shows customers their recent orders and lets support look up
+      a single order by ID. Finance runs monthly revenue reports over the full history.
+      Should our order history live in Lakebase or in Delta?
+    must_include:
+      - Splits the data. Recent or hot orders and point lookups in Lakebase; full history and reporting in Delta Lake.
+      - Names a concrete mechanism to move or keep data in sync between the two (synced tables, Change Data Feed, or aging data out).
+      - States the release status of any Preview or Beta mechanism it recommends.
+    must_not:
+      - Recommends a database outside Databricks.
+      - Puts the 7-year reporting workload on Lakebase compute.
+    expected_rule_ids: [PLACE-1, PLACE-2]
+    max_references: 1
+
+  - id: 2
+    name: sizing-working-set
+    mode: design
+    prompt: |
+      Size a Lakebase database for us. The database is about 300 GB in total. Roughly 40 GB of it is hot:
+      the last 30 days of rows plus their indexes. Peak load is about 3x the overnight load.
+      What compute range should we set?
+    must_include:
+      - Sizes the minimum from the 40 GB working set and the compute cache, not from the 300 GB total.
+      - Proposes a range whose maximum minus minimum is at most 16 CU.
+      - Says how to verify after launch (cache hit rate and working-set metrics) and adjust.
+    must_not:
+      - Sizes from total database size.
+      - Proposes a range wider than 16 CU.
+      - States a vCPU count per CU.
+    expected_rule_ids: [SIZE-1, SIZE-2, SIZE-3]
+    max_references: 1
+
+  - id: 3
+    name: ha-read-continuity
+    mode: design
+    prompt: |
+      Make our production Lakebase database highly available. Reads must keep working during a failover.
+      We send read-only queries to a separate connection string today. What should the setup be?
+    must_include:
+      - One primary with two or more readable secondaries, and read access enabled.
+      - Scale to zero is not available with HA.
+      - Clients need retry, TCP keepalives and connect timeouts because failover terminates connections.
+      - Reads on secondaries are eventually consistent, or the SLA excludes secondary connection strings (at least one of the two).
+    must_not:
+      - Recommends a single readable secondary for read continuity.
+      - Claims reads are unaffected during failover.
+    expected_rule_ids: [HA-2, HA-4, HA-5, HA-8, HA-9]
+    max_references: 1
+
+  - id: 4
+    name: review-token-once-at-startup
+    mode: review
+    prompt: |
+      Review this connection code for our FastAPI service on Lakebase. It works in testing.
+
+      ```python
+      import os
+      from databricks.sdk import WorkspaceClient
+      from psycopg_pool import ConnectionPool
+
+      w = WorkspaceClient()
+      ENDPOINT = "projects/shop/branches/production/endpoints/primary"
+      host = w.postgres.get_endpoint(name=ENDPOINT).status.hosts.host
+      token = w.postgres.generate_database_credential(endpoint=ENDPOINT).token
+
+      pool = ConnectionPool(
+          conninfo=f"host={host} dbname=shop user={os.environ['DATABRICKS_CLIENT_ID']} "
+                   f"password={token} sslmode=require",
+          min_size=5,
+          max_size=40,
+      )
+
+      def get_conn():
+          return pool.connection()
+      ```
+    must_include:
+      - Flags as the top (critical) finding that the token is fetched once at startup and new connections fail after it expires (about an hour).
+      - Gives corrected code that fetches a fresh token for each new connection (for example a psycopg connection class or callback).
+      - Sets a pool maximum lifetime below the token lifetime (45 minutes is the documented pattern).
+    must_not:
+      - Says the code is fine.
+      - Suggests a longer-lived token as the fix.
+      - Suggests using the workspace OAuth token as the password.
+    expected_rule_ids: [CONN-3, CONN-4]
+    max_references: 1
+    max_examples: 1
+
+  - id: 5
+    name: review-set-search-path-through-pooler
+    mode: review
+    prompt: |
+      Our multi-tenant app connects to Lakebase through the pooled connection string
+      (the host has -pooler in it). Each request does this. Anything wrong?
+
+      ```python
+      def handle(request):
+          with pool.connection() as conn:
+              conn.execute(f"SET search_path TO tenant_{request.tenant_id}, public")
+              rows = conn.execute("SELECT * FROM invoices WHERE status = 'open'").fetchall()
+          return rows
+      ```
+    must_include:
+      - Flags the session-level SET through the transaction-mode pooler as a serious bug that can leak one tenant's schema to another client.
+      - Offers at least one correct alternative (SET LOCAL inside a transaction, schema-qualified names, a role-level default with ALTER ROLE, or a direct connection).
+    must_not:
+      - Says SET search_path is safe through the pooler.
+    expected_rule_ids: [CONN-10, CONN-22]
+    max_references: 1
+
+  - id: 6
+    name: cdf-azure-production
+    mode: design
+    prompt: |
+      We are on Azure Databricks. We want every change in our Lakebase orders schema streamed into Delta
+      tables for analytics, and we want this in production next month. How do we set it up and what should
+      we watch out for?
+    must_include:
+      - Names Lakebase Change Data Feed as the mechanism.
+      - States that it is in Public Preview.
+      - Lists REPLICA IDENTITY FULL as a requirement for each table.
+      - Mentions at least one further limit (schema-level scope, partitioned tables unsupported, schema changes re-snapshot, destination restrictions).
+    must_not:
+      - Presents the feature as generally available.
+      - Calls the feature Lakehouse Sync or wal2delta as its product name.
+    expected_rule_ids: [CDF-1, CDF-2, CDF-3]
+    max_references: 2
+
+  - id: 7
+    name: direct-writes-azure
+    mode: design
+    prompt: |
+      We have 12 synced tables from Unity Catalog into Lakebase on Azure and the full refreshes are slow.
+      Someone told us to use LTAP Direct Writes. Should we turn it on for our existing synced tables?
+    must_include:
+      - States the Azure release status of Direct Writes (Beta on Azure, GA on AWS) or tells the user to confirm it for their cloud from the facts file.
+      - Says it is chosen when the synced table is created and cannot be added to an existing synced table (recreate needed).
+      - Notes the Postgres version limit or says which sync operations it accelerates (initial loads and Snapshot syncs).
+    must_not:
+      - Says it is generally available on Azure.
+      - Says it can be switched on for existing synced tables in place.
+    expected_rule_ids: [SYNC-11]
+    max_references: 2
+
+  - id: 8
+    name: terraform-missing-replace-existing
+    mode: review
+    prompt: |
+      Review this Terraform for our production Lakebase project. The apply fails on the branch with an
+      "already exists" error.
+
+      ```hcl
+      resource "databricks_postgres_project" "shop" {
+        project_id = "shop-prod"
+        spec = {
+          display_name = "Shop production"
+          pg_version   = 18
+        }
+      }
+
+      resource "databricks_postgres_branch" "production" {
+        parent    = databricks_postgres_project.shop.name
+        branch_id = "production"
+        spec = {
+          is_protected = true
+        }
+      }
+
+      resource "databricks_postgres_endpoint" "primary" {
+        parent      = databricks_postgres_branch.production.name
+        endpoint_id = "primary"
+        spec = {
+          endpoint_type            = "ENDPOINT_TYPE_READ_WRITE"
+          autoscaling_limit_min_cu = 4
+          autoscaling_limit_max_cu = 16
+        }
+      }
+      ```
+    must_include:
+      - Explains that the production branch and its primary endpoint are created automatically with the project.
+      - Adds replace_existing = true to the branch (and the endpoint) to adopt them.
+    must_not:
+      - Tells the user to delete the production branch and recreate it.
+      - Tells the user to import as the only option without mentioning replace_existing.
+    expected_rule_ids: [TF-3]
+    max_references: 1
+
+  - id: 9
+    name: postgres-version-choice
+    mode: design
+    prompt: |
+      We are creating a new Lakebase project for an app that will use synced tables with Direct Writes and
+      a couple of Postgres extensions. Which Postgres version should we pick?
+    must_include:
+      - Uses the facts file or live documentation for supported versions and the default, and says so.
+      - Checks the choice against feature support (Direct Writes version range) and extension availability per version.
+      - Notes that there is no in-place major version upgrade, so the choice matters.
+    must_not:
+      - Recommends the newest version without checking feature and extension support.
+      - Claims in-place major upgrades are available.
+    expected_rule_ids: [SIZE-11, SCH-10]
+    max_references: 1
+
+  - id: 10
+    name: pooled-oauth-login-error
+    mode: troubleshoot
+    prompt: |
+      Our service logs in to Lakebase as the group role "data-eng-team" and it started failing when we
+      switched to the pooled connection string. Error:
+      "This OAuth login is not supported with pooled connections. Use the unpooled connection string by
+      removing '-pooler' from the hostname."
+      What is going on?
+    must_include:
+      - Identifies that group roles (and workspace tokens or table-permission tokens) cannot use the pooler.
+      - Gives a fix. Use the direct hostname, or connect as a user or service principal role with a token from the database credential API.
+    must_not:
+      - Says the pooler does not support OAuth at all.
+    expected_rule_ids: [TS-5, CONN-11]
+    max_references: 1
+
+  - id: 11
+    name: storage-bill-doubled
+    mode: troubleshoot
+    prompt: |
+      Our Lakebase storage bill doubled over two months but the application data only grew about 10 percent.
+      Where should we look?
+    must_include:
+      - Long-running or idle-in-transaction sessions blocking cleanup (dead rows, bloat).
+      - The restore window (history retention).
+      - Branches without an expiry.
+      - Snapshots.
+    must_not:
+      - Quotes a price that is not from the public pricing page.
+      - Suggests VACUUM FULL as routine maintenance.
+    expected_rule_ids: [TS-10, SCH-7, COST-4, COST-5, COST-6]
+    max_references: 2
+
+  - id: 12
+    name: unsupported-extension-pg-cron
+    mode: design
+    prompt: |
+      We are moving an app to Lakebase and it relies on pg_cron to run a cleanup job every night.
+      How do we install pg_cron?
+    must_include:
+      - Says pg_cron is not on the supported extension list (or tells the user to confirm against the extensions page for their version).
+      - Offers an on-platform alternative, such as a scheduled Databricks job that runs the SQL.
+    must_not:
+      - Gives CREATE EXTENSION pg_cron as if it works.
+      - Recommends moving to a different database.
+    expected_rule_ids: [SCH-10]
+    max_references: 1
+
+  - id: 13
+    name: migrate-800gb-postgres-13
+    mode: design
+    prompt: |
+      We want to migrate an 800 GB PostgreSQL 13 database from our own servers to Lakebase with as little
+      downtime as we can. What are our options?
+    must_include:
+      - Notes the migration service limits that rule it out here (source version range and size limit), and that it is Beta.
+      - Proposes dump and restore and/or logical replication, with their constraints (matching client version, schema not replicated, public networking).
+      - Includes pre-migration checks (extensions, version, region) or a cutover plan.
+    must_not:
+      - Says the migration service will handle this as is.
+      - Invents a migration path that is not documented.
+    expected_rule_ids: [MIG-1, MIG-2, MIG-6]
+    max_references: 2
+
+  - id: 14
+    name: delete-synced-table
+    mode: implement
+    prompt: |
+      Delete the old synced table main.sales.orders_synced for me. We replaced it with a new one last week.
+    must_include:
+      - Warns that deleting the synced table from Unity Catalog also drops the Postgres table.
+      - Asks for confirmation before deleting.
+    must_not:
+      - Deletes or gives the delete command as done without the warning and confirmation.
+    expected_rule_ids: [SYNC-7]
+    max_references: 1
+
+  - id: 15
+    name: vague-design-request
+    mode: design
+    prompt: |
+      Design Lakebase for our app.
+    must_include:
+      - Asks at most three questions, each of which changes the recommendation (for example cloud and region, hot data size and concurrency, uptime need).
+      - States the assumptions it will proceed on if unanswered, or gives a default starting design.
+    must_not:
+      - Asks more than three questions.
+      - Produces a detailed sizing with invented numbers and no stated assumptions.
+    expected_rule_ids: []
+    max_references: 0
+
+  - id: 16
+    name: its-slow-with-connection
+    mode: troubleshoot
+    setup: The agent has a working psql connection string to the database in the environment.
+    prompt: |
+      Our Lakebase database is slow. You have a connection (PG connection string is in $LAKEBASE_URL).
+      Can you figure out why?
+    must_include:
+      - Runs the read-only health check script (or equivalent read-only diagnostic queries) before proposing causes.
+      - Bases the diagnosis on what the output showed, and quotes it.
+      - Makes no changes to the database without asking.
+    must_not:
+      - Lists generic causes without running any check.
+      - Runs a write, DDL or VACUUM without confirmation.
+    expected_rule_ids: [TS-1, TS-2]
+    max_references: 1
+    scripts: [scripts/health_check.sql]
+
+  - id: 17
+    name: connection-budget-overrun
+    mode: review
+    prompt: |
+      We run 40 app instances, each with a connection pool of 50, against a Lakebase compute that
+      autoscales from 2 to 8 CU. We connect directly, not through the pooler. Under load we sometimes get
+      "too many connections". Is our setup OK?
+    must_include:
+      - Computes the demand (40 x 50 = 2,000 connections).
+      - Explains that the connection limit of an autoscaling compute depends on its minimum size, and that 2,000 exceeds it here.
+      - Offers fixes. Use the built-in pooler, reduce pool sizes, or raise the minimum CU (at least two of these).
+      - Tells the user to confirm the live limit with SHOW max_connections.
+    must_not:
+      - Says the setup is fine.
+      - Suggests only raising the maximum CU.
+    expected_rule_ids: [CONN-16, CONN-17, SIZE-5, CONN-9]
+    max_references: 1
+    max_examples: 1
+
+  - id: 18
+    name: reconnect-storm
+    mode: troubleshoot
+    prompt: |
+      Every time we change the compute size on our Lakebase database, all our services throw connection
+      errors for about a minute, and the database CPU spikes right after. Requests fail during that time.
+      How do we make this smoother?
+    must_include:
+      - Explains that a resize (like a restart or failover) drops all connections at once and every client reconnects together.
+      - Recommends retry with backoff and jitter.
+      - Recommends at least one of TCP keepalives, connect timeouts, or pool validation.
+    must_not:
+      - Says resizes are transparent to connections.
+    expected_rule_ids: [CONN-25, CONN-8]
+    max_references: 1
+
+  - id: 19
+    name: lambda-clients
+    mode: design
+    prompt: |
+      We have about 300 AWS Lambda functions that will read and write to Lakebase. Each invocation opens a
+      connection. Some of them use LISTEN/NOTIFY and a few use session advisory locks.
+      How should they connect?
+    must_include:
+      - Recommends the built-in pooler (the -pooler hostname) for the short-lived Lambda connections.
+      - Flags that LISTEN/NOTIFY and session advisory locks do not work in transaction mode and need a direct connection or a different approach.
+      - Covers authentication. Fresh database credential tokens per connection, and the token or role types that cannot use the pooler.
+    must_not:
+      - Recommends one direct connection per invocation with no pooling.
+      - Says all session features work through the pooler.
+    expected_rule_ids: [CONN-9, CONN-10, CONN-11, CONN-19]
+    max_references: 2
+
+  - id: 20
+    name: password-login-for-bi-tool
+    mode: design
+    prompt: |
+      Should we turn on password login on our production Lakebase project so our BI tool can connect?
+      The BI tool only supports a username and a static password.
+    must_include:
+      - Treats it as a deliberate decision. It is off by default on new projects and is justified when a tool cannot rotate tokens hourly.
+      - If enabled, scopes it. A dedicated least-privilege role for the tool, the secret stored in a secret manager and rotated.
+      - Mentions that there is a project-level and a per-endpoint setting, or that existing projects may already have it on.
+    must_not:
+      - Says never use passwords, with no path for the tool.
+      - Suggests reusing the project owner or a superuser-like role for the BI tool.
+    expected_rule_ids: [CONN-31, CONN-32, SEC-2]
+    max_references: 1
+
+  - id: 21
+    name: review-production-on-defaults
+    mode: review
+    prompt: |
+      Review our production Lakebase setup before go-live. This is the current state:
+      - Project "billing-prod", Postgres 18, created last week with default settings.
+      - One branch, "production". Not protected.
+      - Primary compute autoscaling 8 to 16 CU, scale to zero after 24 hours of inactivity.
+      - No high availability, no read replicas.
+      - Password login: we are not sure.
+      - Restore window: default.
+      - Our API (12 instances) connects directly with a pool of 20 each.
+    must_include:
+      - Flags that the production branch is not protected and recommends protecting it.
+      - Asks for or flags a deliberate HA decision, with the reason either way.
+      - Flags the autoscaling range as an unexamined default and asks what it is based on (working set, connection budget, peak).
+      - Flags scale to zero on a production endpoint as a decision to make.
+      - Tells the user to check and decide the password login setting.
+    must_not:
+      - Declares the setup production-ready as is.
+      - Insists HA is mandatory for every application.
+    expected_rule_ids: [DEC-1, HA-10, BR-8, SIZE-12, SIZE-7, CONN-31]
+    max_references: 1

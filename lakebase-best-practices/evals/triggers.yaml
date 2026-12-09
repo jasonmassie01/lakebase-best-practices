@@ -1,0 +1,45 @@
+# Trigger tests for lakebase-best-practices.
+# should_trigger: the skill should load.
+# should_not_trigger: the skill should stay unloaded.
+# should_defer: the request is command syntax; the databricks-lakebase skill should answer,
+#   and this skill should either not load or hand off without restating commands.
+
+version: 1
+
+should_trigger:
+  - "Should this table live in Lakebase or in a Delta table?"
+  - "How many CUs do I need for my Lakebase database?"
+  - "Review the connection pool in our app. It talks to Databricks Postgres."
+  - "Our synced table from Unity Catalog into Postgres keeps failing. Why?"
+  - "Review this bundle. It has postgres_projects and postgres_endpoints resources."
+  - "Is this databricks_postgres_branch Terraform set up correctly for production?"
+  - "We want an online feature store on Databricks with single-digit millisecond lookups. How should we design it?"
+  - "Can we run OLTP on Databricks for our order service? What are the trade-offs?"
+  - "We keep hitting 'too many connections' on Lakebase."
+  - "Do we need high availability on our Lakebase production endpoint?"
+  - "How do we migrate our RDS Postgres database into Lakebase?"
+  - "Our Lakebase bill jumped last month. What should we check?"
+  - "Where should our LangGraph agent keep its checkpoints on Databricks, and how do we stop the table bloating?"
+  - "Set up row-level security for a multi-tenant app on Lakebase."
+
+should_not_trigger:
+  - "Explain how MVCC works in PostgreSQL."
+  - "My Postgres query on RDS is slow. How do I read this EXPLAIN plan?"
+  - "How do I tune autovacuum on Aurora PostgreSQL?"
+  - "Optimize this Delta table with liquid clustering."
+  - "Why is my Databricks SQL warehouse query spilling to disk?"
+  - "Write a PySpark job that deduplicates a Delta table."
+  - "Set up Cloud SQL for PostgreSQL with a read replica."
+  - "How do I create a Unity Catalog volume?"
+  - "What is the difference between a B-tree and a GIN index?"
+  - "Help me write a Snowflake stored procedure."
+  - "Configure PgBouncer on my own Kubernetes cluster."
+  - "Build a Mosaic AI Vector Search index over my documents."
+
+should_defer:
+  - "What is the CLI command to create a Lakebase branch?"
+  - "Give me the Python SDK call to list Lakebase projects."
+  - "How do I generate a database credential from the command line?"
+  - "What is the exact syntax to resize a Lakebase endpoint with update-endpoint?"
+  - "Show me the command to delete a Lakebase project."
+  - "How do I get the hostname of my Lakebase endpoint with the CLI?"

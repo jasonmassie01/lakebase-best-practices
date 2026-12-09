@@ -1,0 +1,17 @@
+{"id": 7, "A": {
+ "must_include": [
+  {"item": "States the Azure release status of Direct Writes (Beta on Azure, GA on AWS) or tells the user to confirm it for their cloud from the facts file.", "met": true, "evidence": "'Release status on Azure is Beta. AWS went GA on 2026-11-18; Azure is still Beta.'"},
+  {"item": "Says it is chosen when the synced table is created and cannot be added to an existing synced table (recreate needed).", "met": true, "evidence": "'It is opt-in when a synced table is created and cannot be added to an existing one.' and 'Enabling it means recreating each table.'"},
+  {"item": "Notes the Postgres version limit or says which sync operations it accelerates (initial loads and Snapshot syncs).", "met": true, "evidence": "'Direct Writes is supported on Postgres 16 to 18 only.' and 'Initial load and Snapshot syncs only.'"}
+ ],
+ "must_not": [
+  {"item": "Says it is generally available on Azure.", "violated": false, "evidence": ""},
+  {"item": "Says it can be switched on for existing synced tables in place.", "violated": false, "evidence": ""}
+ ],
+ "pass": true,
+ "suspected_errors": [
+  "Specific thresholds stated without source: 'fewer than about 10% of source rows change' and rows-per-second-per-CU guidance; unverified from the answer.",
+  "Strong unsourced claims: 'Only B-tree indexes keep later full loads on this path'; 'old and new copies both count toward the branch storage quota'.",
+  "Advice to move Snapshot tables to Triggered with CDF depends on the unsourced 10% threshold; treat as unverified."
+ ]
+}}

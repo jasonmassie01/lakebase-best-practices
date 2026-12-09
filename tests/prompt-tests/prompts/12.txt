@@ -1,0 +1,2 @@
+We are moving an app to Lakebase and it relies on pg_cron to run a cleanup job every night.
+How do we install pg_cron?

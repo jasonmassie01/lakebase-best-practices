@@ -1,0 +1,10 @@
+id: 10
+    name: pooled-oauth-login-error
+    mode: troubleshoot
+    must_include:
+      - Identifies that group roles (and workspace tokens or table-permission tokens) cannot use the pooler.
+      - Gives a fix. Use the direct hostname, or connect as a user or service principal role with a token from the database credential API.
+    must_not:
+      - Says the pooler does not support OAuth at all.
+    expected_rule_ids: [TS-5, CONN-11]
+    max_references: 1

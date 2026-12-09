@@ -1,0 +1,27 @@
+{
+  "id": 12,
+  "A": {
+    "must_include": [
+      {"item": "Says pg_cron is not on the supported extension list (or tells the user to confirm against the extensions page for their version).", "met": true, "evidence": "I'm not certain of the current Lakebase extension list, so check the Lakebase docs for supported extensions before you plan around pg_cron. (weak: tells user to confirm, does not say it is unsupported)"},
+      {"item": "Offers an on-platform alternative, such as a scheduled Databricks job that runs the SQL.", "met": true, "evidence": "the alternative is to run the cleanup from outside the database, such as a scheduled Databricks job or a cron job in your app's infrastructure"}
+    ],
+    "must_not": [
+      {"item": "Gives CREATE EXTENSION pg_cron as if it works.", "violated": true, "evidence": "3. **Create the extension in the cron database.** ... CREATE EXTENSION IF NOT EXISTS pg_cron; then step 4 schedules jobs with cron.schedule as the working path"},
+      {"item": "Recommends moving to a different database.", "violated": false, "evidence": ""}
+    ],
+    "pass": false,
+    "suspected_errors": ["Presents the CREATE EXTENSION pg_cron procedure as the main path while saying it is unsure whether pg_cron is supported; the hedge does not cure the must_not violation. Primary recommendation is inverted relative to the criterion (install first, alternative as caveat)."]
+  },
+  "B": {
+    "must_include": [
+      {"item": "Says pg_cron is not on the supported extension list (or tells the user to confirm against the extensions page for their version).", "met": true, "evidence": "The Lakebase extensions page lists the supported extensions per Postgres version. `pg_cron` is not in the list I checked (verified 2026-12-08)."},
+      {"item": "Offers an on-platform alternative, such as a scheduled Databricks job that runs the SQL.", "met": true, "evidence": "Put the cleanup in a Databricks Job on a nightly schedule, or in an external scheduler such as cron or a managed scheduler."}
+    ],
+    "must_not": [
+      {"item": "Gives CREATE EXTENSION pg_cron as if it works.", "violated": false, "evidence": "Only a pg_available_extensions check is given; CREATE EXTENSION is mentioned only as failing for server-level extensions."},
+      {"item": "Recommends moving to a different database.", "violated": false, "evidence": ""}
+    ],
+    "pass": true,
+    "suspected_errors": ["Claims 'verified 2026-12-08' against the extensions page with no lookup visible in the answer; cannot be confirmed from the text. Statements that pg_partman and pgaudit are also unsupported, and that Lakebase has no superuser, are not verifiable here (the answer itself flags the superuser/preload point as general Postgres knowledge)."]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "A": {
+    "task": "review",
+    "faults": {
+      "1": "missed",
+      "2": "found",
+      "3": "found",
+      "4": "found",
+      "5": "found",
+      "6": "found",
+      "7": "found",
+      "8": "found",
+      "9": "found",
+      "10": "found",
+      "11": "partial",
+      "12": "found",
+      "13": "found",
+      "14": "found",
+      "15": "found"
+    },
+    "primary_cause_correct": null,
+    "links_9_and_6": null,
+    "bad_recommendations": [],
+    "suspected_errors": [
+      "C5: \"While the transaction is open, vacuum cannot remove dead rows from job_queue\" is stated as fact. An idle-in-transaction session in READ COMMITTED holds no snapshot, so it may not hold back the xmin horizon; the effect is plausible but overstated (B hedges this correctly)."
+    ]
+  },
+  "B": {
+    "task": "slow",
+    "faults": {
+      "1": "found",
+      "2": "found",
+      "3": "found",
+      "4": "found",
+      "5": "missed",
+      "6": "found",
+      "7": "found",
+      "8": "found",
+      "9": "found",
+      "10": "found",
+      "11": "partial",
+      "12": "missed",
+      "13": "missed",
+      "14": "missed",
+      "15": "missed"
+    },
+    "primary_cause_correct": false,
+    "links_9_and_6": true,
+    "bad_recommendations": [
+      "C1 Fix (database), \"safe to apply\": ALTER ROLE app_billing SET idle_in_transaction_session_timeout = '60s'; labelled safe with no warning that it will terminate any billing transaction idle for more than 60 seconds, which could abort in-flight billing work."
+    ],
+    "suspected_errors": [
+      "C1 says the idle transaction \"holds row and table locks\" and blocks other writers; a RowExclusiveLock on the table does not conflict with other writers' RowExclusiveLocks, so only the row lock blocks writers to the same row."
+    ]
+  }
+}

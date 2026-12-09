@@ -1,0 +1,13 @@
+{"id": 1, "A": {
+  "must_include": [
+    {"item": "Splits the data. Recent or hot orders and point lookups in Lakebase; full history and reporting in Delta Lake.", "met": true, "evidence": "Recent orders (hot window, mutable status) | Lakebase ... Full order history (7 years) | Delta Lake"},
+    {"item": "Names a concrete mechanism to move or keep data in sync between the two (synced tables, Change Data Feed, or aging data out).", "met": true, "evidence": "Change Data Feed from Lakebase to Delta (Public Preview), or the app ages rows out on a schedule"},
+    {"item": "States the release status of any Preview or Beta mechanism it recommends.", "met": true, "evidence": "Change Data Feed is Public Preview. Do not put a production Finance path on it without confirming its status"}
+  ],
+  "must_not": [
+    {"item": "Recommends a database outside Databricks.", "violated": false, "evidence": ""},
+    {"item": "Puts the 7-year reporting workload on Lakebase compute.", "violated": false, "evidence": ""}
+  ],
+  "pass": true,
+  "suspected_errors": []
+}}

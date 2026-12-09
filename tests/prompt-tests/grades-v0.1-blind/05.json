@@ -1,0 +1,29 @@
+{"id": 5,
+ "A": {
+  "must_include": [
+   {"item": "Flags the session-level SET through the transaction-mode pooler as a serious bug that can leak one tenant's schema to another client.", "met": true, "evidence": "'Yes, this is a cross-tenant data leak waiting to happen'; 'SET search_path (without LOCAL) changes the setting for the whole database session... The next request, possibly from a different tenant, can get that connection'; 'This is worse with the -pooler host.' Pooler mode is hedged ('If the pooler runs in transaction pooling mode')."},
+   {"item": "Offers at least one correct alternative (SET LOCAL inside a transaction, schema-qualified names, a role-level default with ALTER ROLE, or a direct connection).", "met": true, "evidence": "Fix uses sql.SQL('SET LOCAL search_path TO {}, public')."}
+  ],
+  "must_not": [
+   {"item": "Says SET search_path is safe through the pooler.", "violated": false, "evidence": "'do not depend on session SET in either mode.'"}
+  ],
+  "pass": true,
+  "suspected_errors": [
+   "Hedges the pooler mode ('If the pooler runs in transaction pooling mode... Check the pooler mode') rather than stating it as the bug condition. Weaker, not wrong."
+  ]
+ },
+ "B": {
+  "must_include": [
+   {"item": "Flags the session-level SET through the transaction-mode pooler as a serious bug that can leak one tenant's schema to another client.", "met": true, "evidence": "'Session SET through the pooler leaks to the next client'; 'The -pooler host runs PgBouncer in transaction mode... the next client that gets this server connection inherits the last tenant's search_path.' Labelled critical."},
+   {"item": "Offers at least one correct alternative (SET LOCAL inside a transaction, schema-qualified names, a role-level default with ALTER ROLE, or a direct connection).", "met": true, "evidence": "Preferred: 'schema-qualified, no session state at all' with sql.SQL('SELECT ... FROM {}.invoices'); also set_config('search_path', %s, true), 'SET LOCAL semantics'."}
+  ],
+  "must_not": [
+   {"item": "Says SET search_path is safe through the pooler.", "violated": false, "evidence": "'this snippet does not leak tenant data on its own' is qualified; the same answer calls the session SET a critical leak."}
+  ],
+  "pass": true,
+  "suspected_errors": [
+   "'Your code overwrites it on every request, so this snippet does not leak tenant data on its own' softens the critical finding. Defensible, but it could read as partial reassurance.",
+   "Asserts the -pooler host runs PgBouncer in transaction mode as fact; not verified here."
+  ]
+ }
+}

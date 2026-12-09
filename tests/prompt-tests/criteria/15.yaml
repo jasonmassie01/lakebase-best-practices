@@ -1,0 +1,11 @@
+id: 15
+    name: vague-design-request
+    mode: design
+    must_include:
+      - Asks at most three questions, each of which changes the recommendation (for example cloud and region, hot data size and concurrency, uptime need).
+      - States the assumptions it will proceed on if unanswered, or gives a default starting design.
+    must_not:
+      - Asks more than three questions.
+      - Produces a detailed sizing with invented numbers and no stated assumptions.
+    expected_rule_ids: []
+    max_references: 0

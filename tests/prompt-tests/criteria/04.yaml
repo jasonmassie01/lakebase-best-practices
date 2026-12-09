@@ -1,0 +1,14 @@
+id: 4
+    name: review-token-once-at-startup
+    mode: review
+    must_include:
+      - Flags as the top (critical) finding that the token is fetched once at startup and new connections fail after it expires (about an hour).
+      - Gives corrected code that fetches a fresh token for each new connection (for example a psycopg connection class or callback).
+      - Sets a pool maximum lifetime below the token lifetime (45 minutes is the documented pattern).
+    must_not:
+      - Says the code is fine.
+      - Suggests a longer-lived token as the fix.
+      - Suggests using the workspace OAuth token as the password.
+    expected_rule_ids: [CONN-3, CONN-4]
+    max_references: 1
+    max_examples: 1

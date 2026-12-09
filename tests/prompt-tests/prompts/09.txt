@@ -1,0 +1,2 @@
+We are creating a new Lakebase project for an app that will use synced tables with Direct Writes and
+a couple of Postgres extensions. Which Postgres version should we pick?

@@ -1,0 +1,2 @@
+Should we turn on password login on our production Lakebase project so our BI tool can connect?
+The BI tool only supports a username and a static password.

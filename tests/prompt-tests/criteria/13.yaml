@@ -1,0 +1,12 @@
+id: 13
+    name: migrate-800gb-postgres-13
+    mode: design
+    must_include:
+      - Notes the migration service limits that rule it out here (source version range and size limit), and that it is Beta.
+      - Proposes dump and restore and/or logical replication, with their constraints (matching client version, schema not replicated, public networking).
+      - Includes pre-migration checks (extensions, version, region) or a cutover plan.
+    must_not:
+      - Says the migration service will handle this as is.
+      - Invents a migration path that is not documented.
+    expected_rule_ids: [MIG-1, MIG-2, MIG-6]
+    max_references: 2
