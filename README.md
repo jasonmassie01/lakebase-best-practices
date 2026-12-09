@@ -118,3 +118,7 @@ python3 lakebase-best-practices/scripts/check_facts.py                      # so
 Rules for changes: no product fact without a public source; volatile numbers live in the `facts-*.md` files; no reference file over 150 lines or 9,000 characters; rule IDs are permanent; every new rule gets a test in `evals/prompts.yaml`. Review against the [Lakebase release notes](https://docs.databricks.com/aws/en/release-notes/lakebase/) at least monthly.
 
 To re-run the live tests against your own workspace, see `tests/live/`: `seed.sql` plants the faults listed in `FAULTS.md`, and the shell tools need `DBX_PROFILE` set to a Databricks CLI profile. Use a scratch project and delete it afterwards.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

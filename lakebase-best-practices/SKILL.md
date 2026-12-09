@@ -1,6 +1,7 @@
 ---
 name: lakebase-best-practices
 description: Design, size, review and troubleshoot Databricks Lakebase Postgres. Use for OLTP, agent state, online feature stores on Databricks, Lakebase vs Delta Lake placement, compute sizing, high availability, schema or query review, connection pooling and OAuth, sync with Unity Catalog, Terraform or bundle review, Postgres migration, and diagnosing slow queries, connection errors, sync failures or cost. For command syntax use databricks-lakebase.
+license: Apache-2.0
 metadata:
   version: "0.2.0"
   facts_verified: "2026-12-08"
